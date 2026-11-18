@@ -1,0 +1,12 @@
+id = "p-reading-order"
+description = "ordered spans follow descriptor order; a span located outside every order entry carries the typed unordered marker and the declared fallback (anchored.ir ai_reading_order)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "ordered_spans_follow_descriptor_order", timeout_seconds = 60 },
+    { flags = "unordered_span_carries_typed_marker_at_declared_fallback", timeout_seconds = 60 },
+]

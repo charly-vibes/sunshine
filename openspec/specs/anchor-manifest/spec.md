@@ -53,7 +53,7 @@ visible downstream, never quietly kept.
 | am_deterministic_export | invariant | exporting the same store state with the same options yields a byte-identical manifest under stable claim-key ordering; wall-clock values ride claim provenance records only | [[anchor.manifest]] |
 | am_digest | invariant | the manifest carries a content digest over its canonical serialization with the digest field itself excluded from the hashed form; every rendered artifact stamps this digest | [[anchor.manifest]] |
 | am_strict_parse | invariant | unknown fields or duplicate claim keys refuse parsing with machine-readable reasons; no field is silently ignored; episode presence is not a parse-time question — the manifest carries episode ids only and the descriptor owns episode text, so a reference to an absent episode refuses at join under [[anchored.ir.ai_episode_presence]] | [[anchor.manifest]] |
-| am_relations | advisory | inter-claim relations (supports, contradicts) ride an optional relations section referencing claim keys; relation types come from the closed vocabulary published with the schema | [[anchor.manifest]] |
+| am_relations | invariant | inter-claim relations ride an optional relations section; each relation record is exactly a type plus from and to, and the type comes from the closed vocabulary `supports` and `contradicts` — any other type refuses, the vocabulary admits no extension; from and to each name a claim key this manifest carries, so a reference to a key it does not carry refuses as dangling, and from equal to to refuses because an inter-claim relation is not a self-edge; an absent relations section is valid | [[anchor.manifest]] |
 | am_schema_published | extension_point | the manifest JSON Schema is published for the producer (bajan export) and the consumer (sunshine) to conform to | [[anchor.manifest]] |
 | am_claim_key_canon | invariant | a claim_key is a nonempty, non-whitespace-only string; claim-key equality is decided on the NFC form, so two keys differing only by Unicode normalization form denote the same claim and a second occurrence refuses as a duplicate under am_strict_parse; duplicate detection and claim-key ordering both use the normalized key; NFC applies to claim-key equality only — stored claim text and episode text are never normalized by this rule | [[anchor.manifest]] |
 
@@ -85,7 +85,7 @@ visible downstream, never quietly kept.
 | p_deterministic_export | unit | [[anchor.manifest.am_deterministic_export]] | one store state exported repeatedly, including after key-order shuffles in the source | byte-identical manifests across runs; ordering follows claim-key order regardless of source order |
 | p_digest | unit | [[anchor.manifest.am_digest]] | manifests and their canonical serializations | the digest equals the published hash of the canonical form with the digest field excluded; mutating any other byte changes the digest; mutating the digest field alone does not |
 | p_strict_parse | unit | [[anchor.manifest.am_strict_parse]] | manifests with unknown fields and duplicate keys | each case refuses with a machine-readable reason naming the offending field or key |
-| p_relations | unit | [[anchor.manifest.am_relations]] | manifests with relation sections using published and unpublished relation types | published types parse; an unpublished type refuses; a missing relations section is valid |
+| p_relations | unit | [[anchor.manifest.am_relations]] | manifests with relation sections using published and unpublished types, endpoints naming present and absent claim keys, and self-edges | published types parse and canonicalize deterministically; an unpublished type refuses; an endpoint naming a claim the manifest does not carry refuses as dangling; a relation whose from equals its to refuses as a self-edge; a missing relations section is valid |
 | p_schema_published | unit | [[anchor.manifest.am_schema_published]] | record instances sampled from the published schema | the schema document validates every accepted record and rejects every refused one |
 | p_claim_key_canon | unit | [[anchor.manifest.am_claim_key_canon]] | claim-key pairs differing only by NFC vs NFD form, key sets mixing NFC and NFD forms of distinct keys whose raw and normalized orderings differ, plus empty and whitespace-only keys | normalization-variant duplicate keys refuse with am_strict_parse's duplicate reason; empty or whitespace-only keys refuse; claim-key ordering is decided on the normalized form |
 
@@ -146,8 +146,8 @@ Every property row SHALL be verified by exactly one dedicated scenario;
 
 #### Scenario: p_relations
 
-- **WHEN** manifests with relation sections using published and unpublished relation types
-- **THEN** published types parse; an unpublished type refuses; a missing relations section is valid
+- **WHEN** manifests with relation sections using published and unpublished types, endpoints naming present and absent claim keys, and self-edges
+- **THEN** published types parse and canonicalize deterministically; an unpublished type refuses; an endpoint naming a claim the manifest does not carry refuses as dangling; a relation whose from equals its to refuses as a self-edge; a missing relations section is valid
 - **VERIFIES** [[anchor.manifest.p_relations]]
 
 #### Scenario: p_schema_published

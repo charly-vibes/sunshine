@@ -1,0 +1,12 @@
+id = "p-deterministic-join"
+description = "shuffled claim order yields an identical IR; overlapping anchors follow the published total order of start, length, then first claim key (anchored.ir ai_deterministic_join)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "joined_ir_is_identical_under_claim_shuffle", timeout_seconds = 60 },
+    { flags = "overlapping_anchors_follow_published_total_order", timeout_seconds = 60 },
+]

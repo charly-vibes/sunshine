@@ -1,0 +1,12 @@
+id = "p-ir-schema"
+description = "the published IR data model serializes and deserializes every constructed IR and refuses unknown fields (anchored.ir ai_ir_schema)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "published_ir_model_round_trips", timeout_seconds = 60 },
+    { flags = "published_ir_model_rejects_impossible_anchor", timeout_seconds = 60 },
+]

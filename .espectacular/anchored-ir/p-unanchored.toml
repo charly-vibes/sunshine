@@ -1,0 +1,12 @@
+id = "p-unanchored"
+description = "every unlocatable claim appears in the annex with its machine-readable reason; no fuzzy match is ever accepted (anchored.ir ai_unanchored)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "unlocatable_claim_appears_in_annex_with_reason", timeout_seconds = 60 },
+    { flags = "no_fuzzy_match_for_near_miss", timeout_seconds = 60 },
+]

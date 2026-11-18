@@ -83,13 +83,11 @@ fn p_strict_parse() {
 }
 
 // id: p_relations
-// generator: manifests with relation sections using published and unpublished relation types
-// predicate: published types parse; an unpublished type refuses; a missing relations section is valid
+// generator: manifests with relation sections using published and unpublished types, endpoints naming present and absent claim keys, and self-edges
+// predicate: published types parse and canonicalize deterministically; an unpublished type refuses; an endpoint naming a claim the manifest does not carry refuses as dangling; a relation whose from equals its to refuses as a self-edge; a missing relations section is valid
 #[test]
 fn p_relations() {
-    todo_predicate!(
-        "published types parse; an unpublished type refuses; a missing relations section is valid"
-    );
+    todo_predicate!("published types parse and canonicalize deterministically; an unpublished type refuses; an endpoint naming a claim the manifest does not carry refuses as dangling; a relation whose from equals its to refuses as a self-edge; a missing relations section is valid");
 }
 
 // id: p_schema_published

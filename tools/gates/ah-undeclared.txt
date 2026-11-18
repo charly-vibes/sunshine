@@ -16,57 +16,43 @@
 
 # anchor-manifest (consumer parser landed in sun-mqs; remaining backlog)
 anchor-manifest/p-claim-key-canon       # sun-mkj
-anchor-manifest/p-relations             # sun-t2m
-anchor-manifest/p-schema-published      # sun-yo5
 anchor-manifest/p-status-filter         # sun-dt2
 anchor-manifest/p-verbatim-span         # sun-30y (join) + sun-dt2 (export)
 
-# anchored-ir (sun-30y)
-anchored-ir/p-charrange-anchor          # sun-30y
-anchored-ir/p-descriptor-required       # sun-30y
-anchored-ir/p-deterministic-join        # sun-30y
-anchored-ir/p-episode-presence          # sun-30y
-anchored-ir/p-ir-schema                 # sun-30y
-anchored-ir/p-no-semantics              # sun-30y
-anchored-ir/p-reading-order             # sun-30y
-anchored-ir/p-single-ir                 # sun-30y
-anchored-ir/p-unanchored                # sun-30y
-anchored-ir/p-verbatim-text             # sun-30y
+# anchored-ir (join landed in sun-30y; backend visibility -> sun-jh6)
+anchored-ir/p-single-ir                  # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 
 # audit-contract (sun-jh6 audit core; parsers land with their backends)
-audit-contract/p-canonical              # sun-jh6
-audit-contract/p-deterministic          # sun-jh6
-audit-contract/p-exit-mirror            # sun-jh6
-audit-contract/p-human-edits            # sun-jh6
-audit-contract/p-manifest-identity      # sun-jh6
-audit-contract/p-named-drift            # sun-jh6
-audit-contract/p-profile-match          # sun-jh6
-audit-contract/p-read-only              # sun-jh6
-audit-contract/p-roundtrip              # sun-jh6
-audit-contract/p-unparseable            # sun-xt8
+audit-contract/p-canonical               # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
+audit-contract/p-deterministic           # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
+audit-contract/p-exit-mirror             # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
+audit-contract/p-human-edits             # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
+audit-contract/p-manifest-identity       # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
+audit-contract/p-named-drift             # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
+audit-contract/p-profile-match           # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
+audit-contract/p-read-only               # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
+audit-contract/p-roundtrip               # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
+audit-contract/p-unparseable             # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 
 # render-backends (per-backend tickets; ship-bar properties -> sun-g0c)
-render-backends/p-audit-pairing         # sun-g0c
-render-backends/p-audit-priority        # sun-qzb
+render-backends/p-audit-pairing          # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
+render-backends/p-audit-priority         # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 render-backends/p-degrade               # sun-14e
-render-backends/p-deterministic-pdf     # sun-g0c
-render-backends/p-geometry-carrier      # sun-jh6
+render-backends/p-deterministic-pdf      # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
+render-backends/p-geometry-carrier       # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 render-backends/p-html-selfcontained    # sun-x7d
 render-backends/p-md-spans              # sun-14e
-render-backends/p-new-backend           # sun-g0c
+render-backends/p-new-backend            # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 render-backends/p-org-subset            # sun-tiv
 render-backends/p-pdf-annotations       # sun-4y6
-render-backends/p-profile               # sun-jh6
-render-backends/p-ship-bar              # sun-g0c
+render-backends/p-profile                # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
+render-backends/p-ship-bar               # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 
 # render-contract (sun-jh6)
-render-contract/p-atomic-write          # sun-jh6
-render-contract/p-no-claim-semantics    # sun-jh6
-render-contract/p-no-extraction         # sun-jh6
-render-contract/p-purity                # sun-jh6
-render-contract/p-source-immutable      # sun-jh6
-render-contract/p-stamp                 # sun-jh6
-render-contract/p-stateless             # sun-jh6
+render-contract/p-no-claim-semantics     # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
+render-contract/p-no-extraction          # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
+render-contract/p-source-immutable       # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
+render-contract/p-stateless              # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 
 # fleet-boundaries (static claim/geometry owner landed with sun-e0f;
 # render-dependent -> sun-evg; seam/version contract decisions -> sun-mkj)

@@ -1,0 +1,11 @@
+id = "p-episode-presence"
+description = "a manifest naming an absent episode refuses at join naming that episode; presence is never a parse-time demand and an absent episode is not an unanchored fallback (anchored.ir ai_episode_presence)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "absent_episode_refuses_naming_it", timeout_seconds = 60 },
+]

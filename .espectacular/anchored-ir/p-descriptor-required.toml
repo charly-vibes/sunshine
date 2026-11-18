@@ -1,0 +1,16 @@
+id = "p-descriptor-required"
+description = "missing or corrupt descriptor input refuses naming the input; a valid descriptor joins (anchored.ir ai_descriptor_required)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "missing_descriptor_refuses_naming_the_input", timeout_seconds = 60 },
+    { flags = "corrupt_descriptor_refuses_naming_the_input", timeout_seconds = 60 },
+    { flags = "duplicate_episode_id_refuses", timeout_seconds = 60 },
+    { flags = "order_entry_for_absent_episode_refuses", timeout_seconds = 60 },
+    { flags = "duplicate_order_entry_refuses", timeout_seconds = 60 },
+    { flags = "inverted_order_span_refuses", timeout_seconds = 60 },
+]

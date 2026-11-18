@@ -1,0 +1,12 @@
+id = "p-verbatim-text"
+description = "span location applies the fleet whitespace rule identically on both sides and collapsed matches map back to verbatim positions; emission text stays verbatim (anchored.ir ai_verbatim_text)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "whitespace_collapsed_match_maps_back_to_verbatim_positions", timeout_seconds = 60 },
+    { flags = "emission_text_is_verbatim", timeout_seconds = 60 },
+]

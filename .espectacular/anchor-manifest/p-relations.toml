@@ -1,0 +1,17 @@
+id = "p-relations"
+description = "inter-claim relations parse only from the published supports/contradicts vocabulary, naming claim keys the manifest carries, with no self-edges, and an absent relations section is valid (anchor.manifest am_relations)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "relations_parse_and_are_canonicalized", timeout_seconds = 60 },
+    { flags = "dangling_claim_key_refuses", timeout_seconds = 60 },
+    { flags = "unknown_relation_type_refuses", timeout_seconds = 60 },
+    { flags = "self_relation_refuses", timeout_seconds = 60 },
+    { flags = "absent_relations_keeps_golden_digest", timeout_seconds = 60 },
+    { flags = "empty_relations_matches_absent_digest", timeout_seconds = 60 },
+    { flags = "relations_null_refuses", timeout_seconds = 60 },
+]

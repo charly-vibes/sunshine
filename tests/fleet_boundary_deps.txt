@@ -31,8 +31,11 @@ sha2
 strsim
 sunshine
 syn
+tinyvec
 typenum
 unicode-ident
+unicode-normalization
+unicode-segmentation
 utf8parse
 version_check
 windows-link

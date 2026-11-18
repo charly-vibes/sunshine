@@ -49,8 +49,7 @@ enum Command {
 }
 
 fn main() -> ExitCode {
-    let cli = Cli::parse();
-    let result = match cli.command {
+    let result = match Cli::parse().command {
         Command::Render {
             manifest,
             dsc,
@@ -59,26 +58,22 @@ fn main() -> ExitCode {
         } => render(&manifest, &dsc, &format, &out),
         Command::Audit { artifact, against } => audit(&artifact, &against),
     };
-    match result {
-        Ok(env) => {
-            println!(
-                "{}",
-                serde_json::to_string_pretty(&env).expect("envelope serializes")
-            );
-            if env.ok {
-                ExitCode::SUCCESS
-            } else {
-                ExitCode::FAILURE
-            }
-        }
-        Err(err) => {
-            println!(
-                "{}",
-                serde_json::to_string_pretty(&err.to_envelope()).expect("envelope serializes")
-            );
-            ExitCode::FAILURE
-        }
-    }
+    report(result)
+}
+
+/// Print the outcome as an envelope — refusals print their error envelope —
+/// and map it to the process exit code: anything not `ok` exits nonzero.
+fn report(result: Result<Envelope, WeaveError>) -> ExitCode {
+    let (envelope, code) = match result {
+        Ok(env) if env.ok => (env, ExitCode::SUCCESS),
+        Ok(env) => (env, ExitCode::FAILURE),
+        Err(err) => (err.to_envelope(), ExitCode::FAILURE),
+    };
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&envelope).expect("envelope serializes")
+    );
+    code
 }
 
 /// `specs/render-contract.md` (`rc_purity`): render is a pure function of
@@ -91,14 +86,7 @@ fn render(
     _out: &std::path::Path,
 ) -> Result<Envelope, WeaveError> {
     // rc_closed_formats: the format set is closed and enumerated.
-    const FORMATS: [&str; 4] = ["pdf", "md", "org", "html"];
-    if !FORMATS.contains(&format) {
-        return Err(WeaveError::new(
-            "E_FORMAT",
-            format!("unknown format: {format}"),
-            format!("use one of: {}", FORMATS.join(", ")),
-        ));
-    }
+    check_format(format)?;
     // rc_input_present: refuse missing inputs loudly, before any work.
     if !manifest.exists() {
         return Err(WeaveError::new(
@@ -107,8 +95,34 @@ fn render(
             "pass --manifest with a bajan-exported claim anchor manifest",
         ));
     }
-    // am_strict_parse + am_digest: the seam refuses before any backend work,
-    // so an invalid or tampered manifest never reaches a renderer.
+    read_manifest(manifest)?;
+    Err(WeaveError::new(
+        "E_UNIMPLEMENTED",
+        "backend not yet implemented (v0.1 wires the contract surface)",
+        "track roadmap issues in .beads/issues.jsonl; start with the anchor.manifest spec",
+    ))
+}
+
+/// `rc_closed_formats`: v1 renders only this closed, enumerated format set;
+/// anything else refuses naming the whole set.
+fn check_format(format: &str) -> Result<(), WeaveError> {
+    const FORMATS: [&str; 4] = ["pdf", "md", "org", "html"];
+    if FORMATS.contains(&format) {
+        return Ok(());
+    }
+    Err(WeaveError::new(
+        "E_FORMAT",
+        format!("unknown format: {format}"),
+        format!("use one of: {}", FORMATS.join(", ")),
+    ))
+}
+
+/// Read and seal the manifest before any backend work.
+///
+/// Responsibilities: surface an unreadable file distinctly, then enforce
+/// strict parsing (`am_strict_parse`) and the digest (`am_digest`), so an
+/// invalid or tampered manifest never reaches a renderer.
+fn read_manifest(manifest: &std::path::Path) -> Result<Manifest, WeaveError> {
     let raw = std::fs::read_to_string(manifest).map_err(|err| {
         WeaveError::new(
             "E_MANIFEST_UNREADABLE",
@@ -118,11 +132,7 @@ fn render(
     })?;
     let parsed = Manifest::parse_str(&raw)?;
     parsed.verify_digest()?;
-    Err(WeaveError::new(
-        "E_UNIMPLEMENTED",
-        "backend not yet implemented (v0.1 wires the contract surface)",
-        "track roadmap issues in .beads/issues.jsonl; start with the anchor.manifest spec",
-    ))
+    Ok(parsed)
 }
 
 /// `specs/audit-contract.md` (`ac_roundtrip`): audit(render(m)) == m under
@@ -201,6 +211,7 @@ mod tests {
                     adoption_time: "2026-11-18T00:00:00Z".to_string(),
                 },
             }],
+            relations: None,
             digest: String::new(),
         };
         manifest.digest = manifest.computed_digest();

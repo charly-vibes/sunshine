@@ -1,0 +1,12 @@
+id = "p-charrange-anchor"
+description = "each anchor is a valid half-open in-bounds character range; a fused span carries one key per claim with none dropped or merged (anchored.ir ai_charrange_anchor)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "anchors_are_half_open_in_bounds_ranges", timeout_seconds = 60 },
+    { flags = "fused_span_carries_every_claim_key", timeout_seconds = 60 },
+]

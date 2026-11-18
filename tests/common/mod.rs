@@ -42,6 +42,7 @@ pub fn manifest(claims: Vec<Claim>) -> Manifest {
     let mut manifest = Manifest {
         schema_version: "0.1".to_string(),
         claims,
+        relations: None,
         digest: String::new(),
     };
     manifest.digest = manifest.computed_digest();

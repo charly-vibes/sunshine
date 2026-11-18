@@ -1,0 +1,11 @@
+id = "p-no-semantics"
+description = "the IR claim set equals the manifest claim set; status-like fields cause no filtering, ranking, or re-wording (anchored.ir ai_no_semantics)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "ir_claim_set_equals_manifest_claim_set", timeout_seconds = 60 },
+]

@@ -7,9 +7,11 @@
 //! Responsibilities: enforce `schema_version` against the supported set,
 //! refuse unknown fields and duplicate keys, keep the claim field set exact,
 //! model evidence as a present span or a typed absent marker, model locators
-//! as scheme plus selector (never device coordinates), derive the canonical
-//! byte form under stable claim-key ordering, and compute/verify the sha256
-//! content digest over that form with the digest field excluded.
+//! as scheme plus selector (never device coordinates), model the optional
+//! inter-claim relations section against a closed type vocabulary and
+//! existing claim keys, derive the canonical byte form under stable claim-key
+//! and relation ordering, and compute/verify the sha256 content digest over
+//! that form with the digest field excluded.
 //!
 //! Rationale: silent tolerance at the seam is how provenance dies, so there
 //! is no lenient mode and no serde default that repairs a record. The
@@ -31,12 +33,26 @@ pub use evidence::EvidenceSpan;
 /// carrying any other version refuses with a refusal naming this set.
 pub const SUPPORTED_SCHEMA_VERSIONS: &[&str] = &["0.1"];
 
+/// The closed relation vocabulary (`am_relations`). A relation naming any
+/// other type refuses; the schema publishes no extension mechanism.
+pub const RELATION_TYPES: &[&str] = &["supports", "contradicts"];
+
 /// The published manifest shape.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Manifest {
     pub schema_version: String,
     pub claims: Vec<Claim>,
+    /// Optional inter-claim relations (`am_relations`). Absent is valid; a
+    /// present section must be an array and is validated against the closed
+    /// type vocabulary and the claim keys this manifest carries. An explicit
+    /// `null` refuses, because the published schema publishes no null shape.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "absent_or_array"
+    )]
+    pub relations: Option<Vec<Relation>>,
     pub digest: String,
 }
 
@@ -74,12 +90,27 @@ pub struct Provenance {
     pub adoption_time: String,
 }
 
-/// Canonical form: `schema_version` plus claims sorted by claim key, the
-/// digest field deliberately absent (`am_digest` hashes this form).
+/// One inter-claim relation: a published type plus the two claim keys it
+/// connects (`am_relations`). The field set is exact — an unknown relation
+/// field refuses like any other record at this seam.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Relation {
+    #[serde(rename = "type")]
+    pub relation_type: String,
+    pub from: String,
+    pub to: String,
+}
+
+/// Canonical form: `schema_version` plus claims sorted by claim key, an
+/// optional relations section sorted by (type, from, to), and the digest
+/// field deliberately absent (`am_digest` hashes this form).
 #[derive(Serialize)]
 struct CanonicalManifest<'a> {
     schema_version: &'a str,
     claims: Vec<&'a Claim>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    relations: Option<Vec<&'a Relation>>,
 }
 
 impl Manifest {
@@ -112,12 +143,26 @@ impl Manifest {
         for (index, claim) in self.claims.iter().enumerate() {
             validate_claim(index, claim, &mut seen)?;
         }
+        self.validate_relations(&seen)
+    }
+
+    /// Check the optional relations section against `am_relations`. An absent
+    /// section is valid and validates as nothing.
+    fn validate_relations(&self, keys: &BTreeSet<&str>) -> Result<(), WeaveError> {
+        let Some(relations) = self.relations.as_ref() else {
+            return Ok(());
+        };
+        for (index, relation) in relations.iter().enumerate() {
+            check_relation_type_and_edges(index, relation)?;
+            check_relation_endpoints(index, relation, keys)?;
+        }
         Ok(())
     }
 
     /// Canonical byte form: no whitespace, published field order, claims
-    /// sorted by claim key, digest field excluded. Preserves
-    /// `am_verbatim_span`'s "one normalization" rule by performing none here.
+    /// sorted by claim key, relations (when present) sorted by (type, from,
+    /// to), digest field excluded. Preserves `am_verbatim_span`'s "one
+    /// normalization" rule by performing none here.
     ///
     /// The serialization cannot fail: every field is a string, a sequence of
     /// strings, or a struct of those — no map with non-string keys and no
@@ -129,8 +174,31 @@ impl Manifest {
         let canonical = CanonicalManifest {
             schema_version: &self.schema_version,
             claims,
+            relations: self.canonical_relations(),
         };
         serde_json::to_vec(&canonical).expect("canonical manifest form serializes")
+    }
+
+    /// Relations ordered by (type, from, to) when the section is present and
+    /// non-empty; `None` and `Some(vec![])` both stay `None`, so an empty
+    /// section keeps the exact canonical bytes and digest of an absent one
+    /// (`am_relations`, `am_digest`).
+    fn canonical_relations(&self) -> Option<Vec<&Relation>> {
+        let relations = self.relations.as_ref().filter(|relations| !relations.is_empty())?;
+        let mut ordered: Vec<&Relation> = relations.iter().collect();
+        ordered.sort_by(|left, right| {
+            (
+                left.relation_type.as_str(),
+                left.from.as_str(),
+                left.to.as_str(),
+            )
+                .cmp(&(
+                    right.relation_type.as_str(),
+                    right.from.as_str(),
+                    right.to.as_str(),
+                ))
+        });
+        Some(ordered)
     }
 
     /// The content digest of the canonical form (`am_digest`).
@@ -164,6 +232,71 @@ fn strict_refusal(err: serde_json::Error) -> WeaveError {
         format!("manifest does not satisfy the published schema: {err}"),
         "fix the offending field; the schema refuses unknown fields and never repairs records",
     )
+}
+
+/// Absent leaves the default `None`; a present value must be an array. serde's
+/// `Option` would read an explicit `null` as "absent", which the published
+/// schema does not allow.
+fn absent_or_array<'de, D>(deserializer: D) -> Result<Option<Vec<Relation>>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    match Option::<Vec<Relation>>::deserialize(deserializer)? {
+        Some(relations) => Ok(Some(relations)),
+        None => Err(serde::de::Error::custom(
+            "`relations` must be an array when present; null is not a published shape",
+        )),
+    }
+}
+
+/// Check one relation record against `am_relations`: the type comes from the
+/// published vocabulary, and the two endpoints name distinct claims — an
+/// inter-claim relation cannot be a self-edge.
+fn check_relation_type_and_edges(index: usize, relation: &Relation) -> Result<(), WeaveError> {
+    if !RELATION_TYPES.contains(&relation.relation_type.as_str()) {
+        return Err(WeaveError::new(
+            "E_RELATION_TYPE",
+            format!(
+                "relations[{index}] names relation type `{}`; published types: {}",
+                relation.relation_type,
+                RELATION_TYPES.join(", ")
+            ),
+            "fix the exporter; the relation vocabulary is closed",
+        ));
+    }
+    if relation.from == relation.to {
+        return Err(WeaveError::new(
+            "E_RELATION_SELF",
+            format!(
+                "relations[{index}] relates claim key `{}` to itself",
+                relation.from
+            ),
+            "fix the exporter; an inter-claim relation cannot be a self-edge",
+        ));
+    }
+    Ok(())
+}
+
+/// Both endpoints must name claim keys this manifest carries; a reference to
+/// any other key is dangling, not a to-be-resolved-elsewhere pointer.
+fn check_relation_endpoints(
+    index: usize,
+    relation: &Relation,
+    keys: &BTreeSet<&str>,
+) -> Result<(), WeaveError> {
+    for (side, key) in [("from", &relation.from), ("to", &relation.to)] {
+        if !keys.contains(key.as_str()) {
+            return Err(WeaveError::new(
+                "E_RELATION_DANGLING",
+                format!(
+                    "relations[{index}].{side} references claim key `{key}`, \
+                     which no claim in this manifest carries"
+                ),
+                "fix the exporter; a relation connects claims this manifest carries",
+            ));
+        }
+    }
+    Ok(())
 }
 
 /// Check one claim record against `am_claim_fields`, `am_claim_key_canon`'s

@@ -50,8 +50,8 @@ traces_to = "[[anchor.manifest]]"
 
 [[constraints]]
 id = "am_relations"
-kind = "advisory"
-expr = "inter-claim relations (supports, contradicts) ride an optional relations section referencing claim keys; relation types come from the closed vocabulary published with the schema"
+kind = "invariant"
+expr = "inter-claim relations ride an optional relations section; each relation record is exactly a type plus from and to, and the type comes from the closed vocabulary `supports` and `contradicts` — any other type refuses, the vocabulary admits no extension; from and to each name a claim key this manifest carries, so a reference to a key it does not carry refuses as dangling, and from equal to to refuses because an inter-claim relation is not a self-edge; an absent relations section is valid"
 traces_to = "[[anchor.manifest]]"
 
 [[constraints]]
