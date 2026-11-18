@@ -1,0 +1,5 @@
+---
+tags: [pipeline-run:tdd-ro5u-2026-11-18-sun-jh6-render-and-audit-core]
+---
+
+BACKEND sun-4y6 (pdf/1): deterministic PDF-1.4 emitter (published flow layout: 612x792, /F1 Helvetica 10pt, 76 chars/line, 12pt leading; highlight annotations per claim key with layout-recomputed rects; manifest.json embedded file; XMP metadata; fixed trailer with digest-derived /ID; no dates/clock/randomness) + strict parser that verifies every xref offset against the bytes it names, requires the fixed %%EOF tail, recomputes annotation rects from extracted text lines, and audits through the shared comparison. pdf_is_byte_identical_across_runs bound under p-deterministic-pdf; p_pdf_annotations and p_pdf_annex declared with 9 bound tests. Registry/audit loop wired for pdf. Orchestrator fixes: borrow lifetimes, trailer truncation check, Header-binary UTF-8 handling (from_utf8 after stripping %PDF binary comment), Backend trait import, observed() split, compaction. Validation: cargo test 90 passed (18 suites); ah ratchet 97 passed / 28 declared-undeclared; just gates exit 0; pretender green on all pdf files.
