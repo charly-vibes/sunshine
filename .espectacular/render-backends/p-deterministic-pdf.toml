@@ -1,0 +1,11 @@
+id = "p-deterministic-pdf"
+description = "two pdf renders of the same IR and stamp are byte-identical; every embedded value derives from the manifest digest, so no wall clock or randomness reaches artifact bytes (render.backends rb_deterministic_pdf)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "pdf_is_byte_identical_across_runs", timeout_seconds = 60 },
+]

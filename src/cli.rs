@@ -206,7 +206,7 @@ fn read_artifact(artifact: &Path) -> Result<Vec<u8>, WeaveError> {
 /// unrecognized artifact reports the last unparseable refusal.
 fn audit_bytes(bytes: &[u8], manifest: &Manifest) -> Result<Envelope, WeaveError> {
     let mut unparsed = None;
-    for format in ["md", "html", "org"] {
+    for format in ["md", "html", "org", "pdf"] {
         let backend = backend_for(format).expect("registered format has a backend");
         match backend.audit(bytes, manifest) {
             Ok(report) => return Ok(audit_envelope(report)),

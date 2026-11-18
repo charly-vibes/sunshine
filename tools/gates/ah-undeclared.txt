@@ -37,11 +37,8 @@ audit-contract/p-unparseable             # backends: sun-14e, sun-x7d, sun-tiv, 
 # render-backends (per-backend tickets; ship-bar properties -> sun-g0c)
 render-backends/p-audit-pairing          # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 render-backends/p-audit-priority         # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
-render-backends/p-deterministic-pdf      # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 render-backends/p-geometry-carrier       # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 render-backends/p-new-backend            # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
-render-backends/p-pdf-annotations       # sun-4y6
-render-backends/p-pdf-annex            # sun-qhc; sun-4y6
 render-backends/p-profile                # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 render-backends/p-ship-bar               # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 

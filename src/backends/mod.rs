@@ -13,6 +13,7 @@
 pub mod html;
 pub mod md;
 pub mod org;
+pub mod pdf;
 
 use crate::audit::{Drift, DriftClass, DriftReport};
 use crate::envelope::WeaveError;
@@ -39,6 +40,7 @@ pub fn backend_for(format: &str) -> Option<Box<dyn Backend>> {
         "md" => Some(Box::new(md::MdBackend)),
         "html" => Some(Box::new(html::HtmlBackend)),
         "org" => Some(Box::new(org::OrgBackend)),
+        "pdf" => Some(Box::new(pdf::PdfBackend)),
         _ => None,
     }
 }

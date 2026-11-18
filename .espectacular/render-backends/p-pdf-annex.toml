@@ -1,0 +1,18 @@
+# Purpose: bind the pdf annex profile contract (`render.backends`
+# `bk_pdf_annex`).
+# Responsibilities: name the test that pins the visible annex page carrying
+# every unordered and unanchored claim exactly once as a `key | reason |
+# detail` record, with the source page content stream untouched.
+# Rationale: a property with no named test is an aspiration, not a contract;
+# unanchored claims must stay visible and auditable, never dropped.
+id = "p-pdf-annex"
+description = "the pdf backend appends a visible annex page listing every unordered and unanchored claim exactly once as a key | reason | detail record — descriptor_order_missing with its fallback for unordered spans, absent_marker with its detail for typed absent markers — renders no highlight for an unanchored claim, and the render audits clean (render.backends bk_pdf_annex)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "pdf_annex_page_carries_unanchored_claims", timeout_seconds = 60 },
+]

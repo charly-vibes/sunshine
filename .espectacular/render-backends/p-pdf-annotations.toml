@@ -1,0 +1,26 @@
+# Purpose: bind the pdf annotation profile contract (`render.backends`
+# `bk_pdf_annotations`).
+# Responsibilities: name the tests that pin one highlight annotation per
+# touched line of every anchor with rects from the published layout formula,
+# the manifest.json attachment that parses back, the XMP render stamp, and the
+# page content stream staying byte-identical to a fresh emission. Page and
+# word geometry sourced from the full DSC stays with sunset (`fb_geometry_owner`)
+# and is NOT claimed here: pdf/1 rects come from the profile's own published
+# flow-layout formula.
+# Rationale: a property with no named test is an aspiration, not a contract,
+# and a backend without a passing round-trip is unshipped (`bk_audit_pairing`).
+id = "p-pdf-annotations"
+description = "the pdf backend renders every anchor as highlight annotations whose claim keys ride /Contents and whose /Rect values follow the pdf/1 published flow-layout formula exactly, embeds the manifest as a manifest.json attachment that parses back equal, carries the render stamp in XMP, and leaves the page content stream byte-identical to a fresh emission of the wrapped text (render.backends bk_pdf_annotations)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "pdf_annotations_per_claim_key", timeout_seconds = 60 },
+    { flags = "pdf_annotation_rects_match_the_published_layout", timeout_seconds = 60 },
+    { flags = "pdf_attachment_round_trips_manifest", timeout_seconds = 60 },
+    { flags = "pdf_xmp_carries_the_stamp", timeout_seconds = 60 },
+    { flags = "pdf_content_stream_is_untouched_by_annotations", timeout_seconds = 60 },
+]
