@@ -31,6 +31,7 @@ anchor-manifest/p-verbatim-span         # sun-mqs
 anchored-ir/p-charrange-anchor          # sun-30y
 anchored-ir/p-descriptor-required       # sun-30y
 anchored-ir/p-deterministic-join        # sun-30y
+anchored-ir/p-episode-presence          # sun-30y
 anchored-ir/p-ir-schema                 # sun-30y
 anchored-ir/p-no-semantics              # sun-30y
 anchored-ir/p-reading-order             # sun-30y

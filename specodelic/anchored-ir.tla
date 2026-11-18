@@ -22,6 +22,8 @@ Next ==
   \/ vpc = "received" /\ vpc' = "joined"
   \* refuse_no_descriptor: received -> refused (guard: [[anchored.ir.ai_descriptor_required]])
   \/ vpc = "received" /\ vpc' = "refused"
+  \* refuse_absent_episode: received -> refused (guard: [[anchored.ir.ai_episode_presence]])
+  \/ vpc = "received" /\ vpc' = "refused"
   \* rejoin: joined -> joined (guard: [[anchored.ir.ai_deterministic_join]])
   \/ vpc = "joined" /\ vpc' = "joined"
   \* stuttering: guards are prose (uninterpreted) — a terminal

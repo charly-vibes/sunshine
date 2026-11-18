@@ -76,6 +76,14 @@ fn p_descriptor_required() {
     );
 }
 
+// id: p_episode_presence
+// generator: manifests naming episodes present in, absent from, and partially overlapping the descriptor's episode set
+// predicate: a manifest naming an absent episode refuses with a reason naming that episode; no such manifest reaches the IR; presence is never checked at parse time
+#[test]
+fn p_episode_presence() {
+    todo_predicate!("a manifest naming an absent episode refuses with a reason naming that episode; no such manifest reaches the IR; presence is never checked at parse time");
+}
+
 // id: p_no_semantics
 // generator: manifests whose claims vary in status-like fields the IR should ignore
 // predicate: the IR claim set equals the manifest claim set — nothing filtered, ranked, or reworded

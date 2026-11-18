@@ -9,7 +9,7 @@ traces_to = "[[anchor.manifest]]"
 [[constraints]]
 id = "am_claim_fields"
 kind = "invariant"
-expr = "each claim record carries exactly: claim_key, status, text, evidence_span or its typed absent marker, episode lineage of at least one episode id, locator, hedges, and provenance (extractor version, adopting actor, adoption time); confidence scores and embedding blobs never appear"
+expr = "each claim record carries exactly: claim_key, status, text, evidence_span or its typed absent marker, episode lineage of at least one episode id, locator, hedges, and provenance (extractor version, adopting actor, adoption time); confidence scores and embedding blobs never appear; a claim grounded in several episodes still exports one record, whose evidence_span and locator are its designated primary support and whose lineage names every supporting episode — per-episode span lists are not part of this schema version"
 traces_to = "[[anchor.manifest]]"
 
 [[constraints]]
@@ -45,7 +45,7 @@ traces_to = "[[anchor.manifest]]"
 [[constraints]]
 id = "am_strict_parse"
 kind = "invariant"
-expr = "unknown fields, duplicate claim keys, or references to absent episodes refuse parsing with machine-readable reasons; no field is silently ignored"
+expr = "unknown fields or duplicate claim keys refuse parsing with machine-readable reasons; no field is silently ignored; episode presence is not a parse-time question — the manifest carries episode ids only and the descriptor owns episode text, so a reference to an absent episode refuses at join under [[anchored.ir.ai_episode_presence]]"
 traces_to = "[[anchor.manifest]]"
 
 [[constraints]]

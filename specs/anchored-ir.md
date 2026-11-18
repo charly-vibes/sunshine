@@ -33,6 +33,7 @@ their keys, never a merged super-claim, so the audit can split it back.
 | ai_deterministic_join | invariant | the same (manifest, descriptor) pair yields an identical IR; overlapping anchor ranges resolve by the published total order (start, length, claim key), never by input order | [[anchored.ir]] |
 | ai_unanchored | invariant | a claim whose evidence span cannot be located in the IR text is carried as unanchored with a machine-readable reason and rendered in a claims annex; it is never silently dropped and never fuzzy-matched | [[anchored.ir]] |
 | ai_descriptor_required | invariant | a join without a parseable descriptor refuses with a machine-readable reason naming the missing input; rendering from a manifest alone is impossible | [[anchored.ir]] |
+| ai_episode_presence | invariant | episode text lives in the descriptor, so a join whose manifest names an episode the descriptor does not carry refuses with a machine-readable reason naming the absent episode — presence is decided at join, never demanded of the manifest parser, and an absent episode is a refusal, not an unanchored fallback | [[anchored.ir]] |
 | ai_no_semantics | invariant | IR construction performs no claim filtering, ranking, or re-wording; selection happened upstream at export; the IR carries what the manifest carries | [[anchored.ir]] |
 | ai_ir_schema | extension_point | the IR data model is published so backends and audit parsers conform | [[anchored.ir]] |
 
@@ -50,6 +51,7 @@ their keys, never a merged super-claim, so the audit can split it back.
 |----|------|----|-------|
 | join | received | joined | [[anchored.ir.ai_deterministic_join]] |
 | refuse_no_descriptor | received | refused | [[anchored.ir.ai_descriptor_required]] |
+| refuse_absent_episode | received | refused | [[anchored.ir.ai_episode_presence]] |
 | rejoin | joined | joined | [[anchored.ir.ai_deterministic_join]] |
 
 ## Properties
@@ -63,5 +65,6 @@ their keys, never a merged super-claim, so the audit can split it back.
 | p_deterministic_join | unit | [[anchored.ir.ai_deterministic_join]] | the same manifest and descriptor with claim and span order shuffled | identical IRs; overlaps resolve by the published total order regardless of shuffle |
 | p_unanchored | unit | [[anchored.ir.ai_unanchored]] | manifests mixing locatable and unlocatable evidence spans | every unlocatable claim appears in the annex with its reason; the located claim set is unchanged; no fuzzy matches appear |
 | p_descriptor_required | unit | [[anchored.ir.ai_descriptor_required]] | joins with missing, corrupt, and valid descriptors | missing or corrupt descriptors refuse naming the input; the valid descriptor joins |
+| p_episode_presence | unit | [[anchored.ir.ai_episode_presence]] | manifests naming episodes present in, absent from, and partially overlapping the descriptor's episode set | a manifest naming an absent episode refuses with a reason naming that episode; no such manifest reaches the IR; presence is never checked at parse time |
 | p_no_semantics | unit | [[anchored.ir.ai_no_semantics]] | manifests whose claims vary in status-like fields the IR should ignore | the IR claim set equals the manifest claim set — nothing filtered, ranked, or reworded |
 | p_ir_schema | unit | [[anchored.ir.ai_ir_schema]] | IR instances sampled from the published data model | the published model validates every constructed IR |

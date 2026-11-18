@@ -25,11 +25,11 @@ fn p_schema_version() {
 }
 
 // id: p_claim_fields
-// generator: claim records with each field individually dropped or given an extra key
-// predicate: a record missing a required field or carrying an unknown field refuses; the emitted field set equals the published set exactly
+// generator: claim records with each field individually dropped or given an extra key, plus claims grounded in one and in several episodes
+// predicate: a record missing a required field or carrying an unknown field refuses; the emitted field set equals the published set exactly; a multi-episode claim emits one record whose span and locator are its primary support and whose lineage names every supporting episode
 #[test]
 fn p_claim_fields() {
-    todo_predicate!("a record missing a required field or carrying an unknown field refuses; the emitted field set equals the published set exactly");
+    todo_predicate!("a record missing a required field or carrying an unknown field refuses; the emitted field set equals the published set exactly; a multi-episode claim emits one record whose span and locator are its primary support and whose lineage names every supporting episode");
 }
 
 // id: p_verbatim_span
@@ -73,7 +73,7 @@ fn p_digest() {
 }
 
 // id: p_strict_parse
-// generator: manifests with unknown fields, duplicate keys, and absent-episode references
+// generator: manifests with unknown fields and duplicate keys
 // predicate: each case refuses with a machine-readable reason naming the offending field or key
 #[test]
 fn p_strict_parse() {

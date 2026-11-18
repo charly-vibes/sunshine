@@ -43,6 +43,12 @@ expr = "a join without a parseable descriptor refuses with a machine-readable re
 traces_to = "[[anchored.ir]]"
 
 [[constraints]]
+id = "ai_episode_presence"
+kind = "invariant"
+expr = "episode text lives in the descriptor, so a join whose manifest names an episode the descriptor does not carry refuses with a machine-readable reason naming the absent episode — presence is decided at join, never demanded of the manifest parser, and an absent episode is a refusal, not an unanchored fallback"
+traces_to = "[[anchored.ir]]"
+
+[[constraints]]
 id = "ai_no_semantics"
 kind = "invariant"
 expr = "IR construction performs no claim filtering, ranking, or re-wording; selection happened upstream at export; the IR carries what the manifest carries"
