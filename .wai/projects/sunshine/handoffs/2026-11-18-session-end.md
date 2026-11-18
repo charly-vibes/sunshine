@@ -8,61 +8,65 @@ phase: research
 
 ## What Was Done
 
-- sun-llk + sun-ea6 decided and landed as corpus amendments: descriptor owns
-  episode text (new join-time `ai_episode_presence`), one record per claim with
-  a primary span and full lineage.
-- sun-e5v research pass: `antithesis/scratchbook/` verdict — no Hegel, no live
-  property candidates.
-- sun-acy: unused `proptest` dev-dependency removed (lock 78 -> 40 packages).
-- sun-mqs: strict consumer implemented (`Manifest::parse_str`, duplicate-key
-  scan, canonical bytes sorted by claim key, sha256 digest, render wiring),
-  six anchor-manifest scenarios declared with 28 bound tests.
-- Follow-ups filed: sun-dt2 (bajan export half), sun-yo5 (JSON Schema).
-- Commits: 9309e18, 48bd976, e2cd16a, b524700, 2c3ca55, 322e2e3, 5d48a71,
-  c0fd594, aee93c7. Not pushed.
+- sun-30y: anchored-IR join pipeline (`src/ir.rs`) — strict v1 descriptor,
+  join-time episode-presence refusal, verbatim text in descriptor order,
+  NFC+whitespace span location mapped back to verbatim char ranges, fused
+  claim-key anchors, published overlap order, typed unordered/unanchored
+  records, `Ir::validate`/`parse_str`.
+- sun-t2m: manifest relations section — closed vocabulary
+  supports/contradicts, dangling/self-edge/null refusals, canonical ordering,
+  empty list canonicalized as absent (golden digest unchanged).
+- sun-yo5: published `schema/anchor-manifest.schema.json`, interpreted
+  directly by `tests/manifest_schema.rs` (no new dependency).
+- sun-jh6: render/audit core — seven-field stamp, canonical bytes,
+  whole-or-nothing atomic writes with per-invocation exclusive temps, drift
+  classes and deterministic report ordering, identity/profile/unparseable
+  refusals.
+- Commits: 170f44a, f3242e0, 0dddd67, 364b237, d56517f, 42f4907 (not pushed).
 
 ## Key Decisions
 
-- Episode presence is a join-time refusal, never parse-time (sun-llk).
-- Multi-episode claims carry one primary span; lineage names every episode
-  (sun-ea6).
-- Manifest canonical form: `schema_version` + claims sorted by claim key,
-  published field order, no whitespace, digest field excluded; sha256 with a
-  `sha256:` prefix. Pinned by an independently computed golden vector.
-- No Hegel in sunshine; revisit after sun-mqs/sun-30y with `static-engine`.
-- `render()` parses and digest-verifies the manifest before its
-  `E_UNIMPLEMENTED` stub.
+- Episode presence is a join-time refusal; the manifest parser never sees
+  episode text.
+- Span location applies NFC + whitespace collapse to both sides and maps back
+  to verbatim char ranges; one episode is normalized once per join.
+- Empty `relations: []` canonicalizes exactly like an absent section;
+  `relations: null` refuses.
+- Metadata-only writes are atomic via `<name>.<pid>.<counter>.tmp` with
+  `create_new` and one retry; no fsync (failed-render atomicity, not crash
+  durability).
+- `p_stamp`'s embedding clause is deferred to the first backend; the contract
+  description now states only the proven field/value behavior.
 
 ## Gotchas & Surprises
 
-- `pretender check --diff-only` ignores untracked files: a new file can pass
-  the local gate and fail only after it is committed. Preview new files with
-  `pretender check <paths>` before committing.
-- `rustfmt` follows `mod` declarations: formatting `src/lib.rs` reformats
-  `src/envelope.rs` too. Revert unrelated formatting churn.
-- `wai add review` needs `--file <path> --reviews <filename> --verdict`.
-- Pipeline approval is invalidated by any artifact created after it; re-run
-  `wai pipeline approve` before the final `wai pipeline next`.
+- `pretender check --diff-only` ignores untracked files: new files can pass
+  locally and fail only after commit (hit twice this session). Preview with
+  `pretender check <paths>`.
+- Pretender's test role requires assertions inside the test function; helpers
+  that assert leave `min_assertions 0`.
+- Adding a contract TOML makes the ah ratchet treat the scenario as declared;
+  a partially proven scenario cannot stay in the declared backlog.
+- `wai pipeline next` runs `just gates`; a red gate rejects the step, and any
+  artifact created after approval invalidates the approval.
 
 ## What Took Longer Than Expected
 
-- The first manifest implementation passed the local gate because the new file
-  was untracked; the post-commit gate failure forced a module split into
-  `src/lib.rs`, `src/manifest.rs`, `src/manifest/{evidence,strict_json}.rs` and
-  integration tests under `tests/`.
+- Complexity-gate churn: file/function/cyclomatic limits forced module splits
+  (`ir.rs`, `stamp.rs`) and repeated test-file compaction.
 
 ## Open Questions
 
-- Should NFC claim-key equality (p_claim_key_canon) add `unicode-normalization`,
-  or stay in bajan until the exporter lands? Currently backlogged under sun-mkj.
-- Does the relations section (sun-t2m) belong in the same schema version?
+- `sun-xgc`, `sun-jml`, `sun-qhc` decisions remain (design lane).
+- NFC claim-key equality (`p_claim_key_canon`, sun-mkj) is still unimplemented.
+- Descriptor is a documented v1 projection of sunset's DSC; the full DSC seam
+  is not defined here.
 
 ## Next Steps
 
-1. `sun-30y` (P1, ready): join pipeline — manifest + descriptor -> anchored IR,
-   including the sun-llk join-time episode-presence refusal and
-   `ai_verbatim_text` span location.
-2. Decide `sun-xgc` (zero-claim render), `sun-jml` (--out overwrite),
-   `sun-qhc` (pdf annex carriage).
-3. `sun-yo5`: publish the manifest JSON Schema and bind `p_schema_published`.
-4. Six older pipeline runs are still at ship-close with empty approvals.
+1. Land the three pending decisions as corpus amendments.
+2. Backend tickets (sun-14e md, sun-x7d html, sun-tiv org, sun-4y6 pdf) now
+   depend only on the closed sun-jh6; each must ship its audit parser and
+   prove `p_single_ir`, the profile scenarios, and the render-contract
+   scenarios re-owned to them.
+3. `sun-evg` render-dependent fleet-boundary tests follow the backends.
