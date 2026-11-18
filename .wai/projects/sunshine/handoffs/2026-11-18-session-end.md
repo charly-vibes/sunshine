@@ -64,9 +64,9 @@ phase: research
 
 ## Next Steps
 
-1. Land the three pending decisions as corpus amendments.
-2. Backend tickets (sun-14e md, sun-x7d html, sun-tiv org, sun-4y6 pdf) now
-   depend only on the closed sun-jh6; each must ship its audit parser and
-   prove `p_single_ir`, the profile scenarios, and the render-contract
-   scenarios re-owned to them.
-3. `sun-evg` render-dependent fleet-boundary tests follow the backends.
+1. sun-4y6 (pdf backend + audit parser) is the only unshipped backend: it owns
+   bk_pdf_annotations, bk_pdf_annex (annex-page carriage, decided), and the
+   pdf determinism scenarios.
+2. After pdf: declare p_single_ir, p_audit_pairing, p_ship_bar, p_profile,
+   p_zero_claim, p_out_exists and the audit round-trip scenario over all four
+   backends, then land sun-evg's render-dependent fleet-boundary tests.

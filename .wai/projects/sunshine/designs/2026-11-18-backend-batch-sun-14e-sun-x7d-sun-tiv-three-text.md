@@ -1,0 +1,5 @@
+---
+tags: [pipeline-run:tdd-ro5u-2026-11-18-sun-jh6-render-and-audit-core]
+---
+
+BACKEND BATCH sun-14e/sun-x7d/sun-tiv: three text backends (md/1 pandoc+commonmark, html/1 self-contained, org/1 strict profile) landed against the shared Backend trait in src/backends/mod.rs (render(&Ir, &RenderStamp) / audit(&[u8], &Manifest)); claim comparison is centralized in compare_claims so no profile forks drift handling. Ir now carries the source manifest (claims sorted by claim_key) so ai_single_ir holds without a second input path; descriptor identity is its canonical digest. CLI moved to src/cli.rs (render/audit wired: descriptor read + join + backend dispatch + atomic write; audit tries each registered profile and reports unparseable once). Contracts declared: p_md_spans, p_degrade, p_html_selfcontained, p_org_subset (26 bound tests). Remaining: pdf backend (sun-4y6) owns p_pdf_annotations/p_pdf_annex; render-contract p_zero_claim/p_out-exists and audit-contract pairing scenarios stay backlogged to the backend group; sun-evg render-dependent fleet-boundary tests follow.
