@@ -10,6 +10,9 @@
 .testaruda/
 .pretender/
 
+# Hegel failing-example database (engine not adopted; keep it out of git if trialled)
+.hegel/
+
 # wai pipeline run state (machine-local; the artifacts it gates are committed)
 .wai/pipeline-runs/
 .wai/resources/pipelines/.last-run
