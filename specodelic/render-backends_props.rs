@@ -49,6 +49,14 @@ fn p_pdf_annotations() {
     todo_predicate!("annotations exist per claim key; the manifest attachment parses back; XMP carries the stamp; source content streams are byte-identical to the original");
 }
 
+// id: p_pdf_annex
+// generator: pdf renders of manifests mixing locatable and unlocatable claims
+// predicate: each unanchored claim appears on the annex page exactly once with its claim key and reason; no unanchored claim is dropped; the annex page is appended and source page content streams stay byte-identical to the original
+#[test]
+fn p_pdf_annex() {
+    todo_predicate!("each unanchored claim appears on the annex page exactly once with its claim key and reason; no unanchored claim is dropped; the annex page is appended and source page content streams stay byte-identical to the original");
+}
+
 // id: p_md_spans
 // generator: md renders in both flavors over the same IR
 // predicate: pandoc flavor spans carry claim keys; commonmark flavor carries the claims in comments; both parse back to the same claim field values

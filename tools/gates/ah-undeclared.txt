@@ -45,10 +45,13 @@ render-backends/p-md-spans              # sun-14e
 render-backends/p-new-backend            # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 render-backends/p-org-subset            # sun-tiv
 render-backends/p-pdf-annotations       # sun-4y6
+render-backends/p-pdf-annex            # sun-qhc; sun-4y6
 render-backends/p-profile                # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 render-backends/p-ship-bar               # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 
 # render-contract (sun-jh6)
+render-contract/p-zero-claim              # sun-xgc; backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
+render-contract/p-out-exists              # sun-jml; backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 render-contract/p-no-claim-semantics     # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 render-contract/p-no-extraction          # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 render-contract/p-source-immutable       # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6

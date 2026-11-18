@@ -37,6 +37,9 @@ enum Command {
         /// Output path
         #[arg(long)]
         out: std::path::PathBuf,
+        /// Replace an existing output path (render refuses otherwise)
+        #[arg(long)]
+        force: bool,
     },
     /// Re-parse a rendered artifact and diff it against its manifest
     Audit {
@@ -55,7 +58,8 @@ fn main() -> ExitCode {
             dsc,
             format,
             out,
-        } => render(&manifest, &dsc, &format, &out),
+            force,
+        } => render(&manifest, &dsc, &format, &out, force),
         Command::Audit { artifact, against } => audit(&artifact, &against),
     };
     report(result)
@@ -83,7 +87,8 @@ fn render(
     manifest: &std::path::Path,
     _dsc: &std::path::Path,
     format: &str,
-    _out: &std::path::Path,
+    out: &std::path::Path,
+    force: bool,
 ) -> Result<Envelope, WeaveError> {
     // rc_closed_formats: the format set is closed and enumerated.
     check_format(format)?;
@@ -96,6 +101,14 @@ fn render(
         ));
     }
     read_manifest(manifest)?;
+    // rc_out_exists: never replace a human-edited artifact without consent.
+    if out.exists() && !force {
+        return Err(WeaveError::new(
+            "E_OUT_EXISTS",
+            format!("output path already exists: {}", out.display()),
+            "pass --force to replace it, or choose a new --out path",
+        ));
+    }
     Err(WeaveError::new(
         "E_UNIMPLEMENTED",
         "backend not yet implemented (v0.1 wires the contract surface)",
@@ -166,6 +179,7 @@ mod tests {
             std::path::Path::new("/nonexistent"),
             "rst",
             std::path::Path::new("/tmp/out"),
+            false,
         )
         .expect_err("rst is not in the closed format set");
         assert_eq!(err.code, "E_FORMAT");
@@ -182,6 +196,7 @@ mod tests {
             std::path::Path::new("/nonexistent"),
             "md",
             std::path::Path::new("/tmp/out"),
+            false,
         )
         .expect_err("missing manifest must refuse");
         assert_eq!(err.code, "E_MANIFEST_MISSING");
@@ -234,6 +249,7 @@ mod tests {
             std::path::Path::new("/nonexistent"),
             "md",
             std::path::Path::new("/tmp/out"),
+            false,
         )
         .expect_err("backends are still unimplemented");
         assert_eq!(err.code, "E_UNIMPLEMENTED");
@@ -251,6 +267,7 @@ mod tests {
             std::path::Path::new("/nonexistent"),
             "md",
             std::path::Path::new("/tmp/out"),
+            false,
         )
         .expect_err("a stale digest refuses before any backend work");
         assert_eq!(err.code, "E_DIGEST_MISMATCH");
@@ -267,6 +284,7 @@ mod tests {
             std::path::Path::new("/nonexistent"),
             "md",
             std::path::Path::new("/tmp/out"),
+            false,
         )
         .expect_err("unknown fields refuse at the seam");
         assert_eq!(err.code, "E_MANIFEST_STRICT");
@@ -282,8 +300,51 @@ mod tests {
             std::path::Path::new("/nonexistent"),
             "md",
             std::path::Path::new("/tmp/out"),
+            false,
         )
         .expect_err("a directory is not a readable manifest");
         assert_eq!(err.code, "E_MANIFEST_UNREADABLE");
+    }
+
+    #[test]
+    fn render_refuses_existing_out_without_force() {
+        let body = serde_json::to_string(&sealed_manifest()).expect("manifest serializes");
+        let manifest = temp_manifest("out-exists-manifest", &body);
+        let out = temp_manifest("out-exists-target", "stale");
+        let err = render(
+            &manifest,
+            std::path::Path::new("/nonexistent"),
+            "md",
+            &out,
+            false,
+        )
+        .expect_err("an existing output refuses without --force");
+        assert_eq!(err.code, "E_OUT_EXISTS");
+        assert!(err.message.contains("out-exists-target"), "{}", err.message);
+        assert_eq!(
+            std::fs::read_to_string(&out).expect("output readable"),
+            "stale",
+            "the existing artifact is untouched"
+        );
+        std::fs::remove_file(&manifest).expect("manifest removed");
+        std::fs::remove_file(&out).expect("output removed");
+    }
+
+    #[test]
+    fn render_with_force_reaches_the_backend_stub() {
+        let body = serde_json::to_string(&sealed_manifest()).expect("manifest serializes");
+        let manifest = temp_manifest("force-manifest", &body);
+        let out = temp_manifest("force-target", "stale");
+        let err = render(
+            &manifest,
+            std::path::Path::new("/nonexistent"),
+            "md",
+            &out,
+            true,
+        )
+        .expect_err("no backend exists yet");
+        assert_eq!(err.code, "E_UNIMPLEMENTED");
+        std::fs::remove_file(&manifest).expect("manifest removed");
+        std::fs::remove_file(&out).expect("output removed");
     }
 }

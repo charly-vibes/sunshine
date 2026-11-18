@@ -49,6 +49,7 @@ positioning from its grammar so the audit parser stays small.
 |----|------|------|-----------|
 | bk_profile | invariant | each backend publishes a profile — grammar subset, serialization rules, version — and emission follows it exactly; profile versions ride the render stamp | [[render.backends]] |
 | bk_pdf_annotations | invariant | the pdf backend renders anchors as highlight annotations keyed by claim key, embeds the manifest as a file attachment, and writes the render stamp as XMP; the source page content stream is never modified | [[render.backends]] |
+| bk_pdf_annex | invariant | the pdf backend emits claims unanchored per ai_unanchored on a visible annex page appended to the pdf, in addition to the embedded manifest attachment; each annex entry carries its claim key and its machine-readable reason, the audit parser reads them back by claim key, and the page is appended without modifying source page content streams | [[render.backends]] |
 | bk_md_spans | invariant | the md backend emits bracketed spans with claim-key attributes in the pandoc flavor; the commonmark flavor moves bindings to HTML comments; both flavors carry a frontmatter registry and a claims section with identical claim fields | [[render.backends]] |
 | bk_org_subset | invariant | the org backend emits the strict org profile — claim and entity custom links inline, one heading per claim with a property drawer carrying frame, roles, locator, and lineage, locator properties org-noter-compatible; babel, tables, and export-block positioning are excluded from the profile grammar | [[render.backends]] |
 | bk_html_selfcontained | invariant | the html backend emits one self-contained file: visible claim markup plus the manifest embedded as a JSON script block; no external assets or network references | [[render.backends]] |
@@ -82,6 +83,7 @@ positioning from its grammar so the audit parser stays small.
 |----|------|--------------|-----------|-----------|
 | p_profile | unit | [[render.backends.bk_profile]] | emitted documents per backend, checked against their profiles | every emitted document validates against its published profile; the stamp names the profile version |
 | p_pdf_annotations | unit | [[render.backends.bk_pdf_annotations]] | pdf renders over generated manifests | annotations exist per claim key; the manifest attachment parses back; XMP carries the stamp; source content streams are byte-identical to the original |
+| p_pdf_annex | unit | [[render.backends.bk_pdf_annex]] | pdf renders of manifests mixing locatable and unlocatable claims | each unanchored claim appears on the annex page exactly once with its claim key and reason; no unanchored claim is dropped; the annex page is appended and source page content streams stay byte-identical to the original |
 | p_md_spans | unit | [[render.backends.bk_md_spans]] | md renders in both flavors over the same IR | pandoc flavor spans carry claim keys; commonmark flavor carries the claims in comments; both parse back to the same claim field values |
 | p_org_subset | unit | [[render.backends.bk_org_subset]] | org renders over generated IRs | emitted org stays inside the profile grammar — no babel, no tables, no positioning blocks; claim headings carry the full property drawer |
 | p_html_selfcontained | unit | [[render.backends.bk_html_selfcontained]] | html renders with asset extraction attempted | the file references nothing external; the embedded JSON parses back to the manifest |
@@ -111,6 +113,12 @@ Every property row SHALL be verified by exactly one dedicated scenario;
 - **WHEN** pdf renders over generated manifests
 - **THEN** annotations exist per claim key; the manifest attachment parses back; XMP carries the stamp; source content streams are byte-identical to the original
 - **VERIFIES** [[render.backends.p_pdf_annotations]]
+
+#### Scenario: p_pdf_annex
+
+- **WHEN** pdf renders of manifests mixing locatable and unlocatable claims
+- **THEN** each unanchored claim appears on the annex page exactly once with its claim key and reason; no unanchored claim is dropped; the annex page is appended and source page content streams stay byte-identical to the original
+- **VERIFIES** [[render.backends.p_pdf_annex]]
 
 #### Scenario: p_md_spans
 

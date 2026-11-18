@@ -27,7 +27,7 @@ const DEPS_SNAPSHOT: &str = include_str!("fleet_boundary_deps.txt");
 const SUBCOMMANDS: [&str; 2] = ["audit", "render"];
 
 /// The render arguments, sorted.
-const RENDER_OPTIONS: [&str; 4] = ["--dsc", "--format", "--manifest", "--out"];
+const RENDER_OPTIONS: [&str; 5] = ["--dsc", "--force", "--format", "--manifest", "--out"];
 
 /// The audit arguments, sorted.
 const AUDIT_OPTIONS: [&str; 1] = ["--against"];

@@ -51,6 +51,8 @@ edits in place.
 | rc_atomic_write | invariant | each output artifact is written whole or not at all; a failed render leaves no partial file | [[render.contract]] |
 | rc_source_immutable | invariant | render never mutates the source document, the descriptor, or the manifest; each backend writes a new output file | [[render.contract]] |
 | rc_input_present | invariant | an invocation with a missing or unreadable input refuses before any output work, with a machine-readable reason naming the missing input | [[render.contract]] |
+| rc_zero_claim | invariant | a strictly-valid manifest carrying zero claims is a valid stamped no-op: each backend renders its artifact with the render stamp and an empty claims section, and the empty set is never an error | [[render.contract]] |
+| rc_out_exists | invariant | when the output path already exists and the invocation carries no explicit force flag, render refuses before any write with a machine-readable class naming the path and the force remedy; with the force flag the write proceeds atomically | [[render.contract]] |
 
 ## Model
 
@@ -83,6 +85,8 @@ edits in place.
 | p_atomic_write | unit | [[render.contract.rc_atomic_write]] | renders interrupted mid-write via fault injection | no partial output file survives an interruption; the output path holds either the complete artifact or nothing |
 | p_source_immutable | unit | [[render.contract.rc_source_immutable]] | renders with input hashes taken before and after | input files keep their hashes after render; outputs land at new paths |
 | p_input_present | unit | [[render.contract.rc_input_present]] | invocations missing each input in turn | each missing input refuses before output work, naming the input |
+| p_zero_claim | unit | [[render.contract.rc_zero_claim]] | manifests generated across the empty and non-empty claim set boundary, rendered per backend | each artifact still carries the render stamp and an empty claims section; the artifact's claim set equals the input claim set for empty and non-empty manifests alike; the empty case never errors |
+| p_out_exists | unit | [[render.contract.rc_out_exists]] | invocations targeting pre-existing file, directory, and symlink destinations, with and without the force flag | without the flag the invocation refuses before any write and the destination bytes are unchanged; with the flag the destination is replaced wholly by the new artifact |
 
 ## Requirements
 
@@ -150,4 +154,16 @@ Every property row SHALL be verified by exactly one dedicated scenario;
 - **WHEN** invocations missing each input in turn
 - **THEN** each missing input refuses before output work, naming the input
 - **VERIFIES** [[render.contract.p_input_present]]
+
+#### Scenario: p_zero_claim
+
+- **WHEN** manifests generated across the empty and non-empty claim set boundary, rendered per backend
+- **THEN** each artifact still carries the render stamp and an empty claims section; the artifact's claim set equals the input claim set for empty and non-empty manifests alike; the empty case never errors
+- **VERIFIES** [[render.contract.p_zero_claim]]
+
+#### Scenario: p_out_exists
+
+- **WHEN** invocations targeting pre-existing file, directory, and symlink destinations, with and without the force flag
+- **THEN** without the flag the invocation refuses before any write and the destination bytes are unchanged; with the flag the destination is replaced wholly by the new artifact
+- **VERIFIES** [[render.contract.p_out_exists]]
 

@@ -13,6 +13,12 @@ expr = "the pdf backend renders anchors as highlight annotations keyed by claim 
 traces_to = "[[render.backends]]"
 
 [[constraints]]
+id = "bk_pdf_annex"
+kind = "invariant"
+expr = "the pdf backend emits claims unanchored per ai_unanchored on a visible annex page appended to the pdf, in addition to the embedded manifest attachment; each annex entry carries its claim key and its machine-readable reason, the audit parser reads them back by claim key, and the page is appended without modifying source page content streams"
+traces_to = "[[render.backends]]"
+
+[[constraints]]
 id = "bk_md_spans"
 kind = "invariant"
 expr = "the md backend emits bracketed spans with claim-key attributes in the pandoc flavor; the commonmark flavor moves bindings to HTML comments; both flavors carry a frontmatter registry and a claims section with identical claim fields"

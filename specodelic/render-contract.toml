@@ -59,3 +59,15 @@ id = "rc_input_present"
 kind = "invariant"
 expr = "an invocation with a missing or unreadable input refuses before any output work, with a machine-readable reason naming the missing input"
 traces_to = "[[render.contract]]"
+
+[[constraints]]
+id = "rc_zero_claim"
+kind = "invariant"
+expr = "a strictly-valid manifest carrying zero claims is a valid stamped no-op: each backend renders its artifact with the render stamp and an empty claims section, and the empty set is never an error"
+traces_to = "[[render.contract]]"
+
+[[constraints]]
+id = "rc_out_exists"
+kind = "invariant"
+expr = "when the output path already exists and the invocation carries no explicit force flag, render refuses before any write with a machine-readable class naming the path and the force remedy; with the force flag the write proceeds atomically"
+traces_to = "[[render.contract]]"

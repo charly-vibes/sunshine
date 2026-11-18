@@ -97,3 +97,19 @@ fn p_source_immutable() {
 fn p_input_present() {
     todo_predicate!("each missing input refuses before output work, naming the input");
 }
+
+// id: p_zero_claim
+// generator: manifests generated across the empty and non-empty claim set boundary, rendered per backend
+// predicate: each artifact still carries the render stamp and an empty claims section; the artifact's claim set equals the input claim set for empty and non-empty manifests alike; the empty case never errors
+#[test]
+fn p_zero_claim() {
+    todo_predicate!("each artifact still carries the render stamp and an empty claims section; the artifact's claim set equals the input claim set for empty and non-empty manifests alike; the empty case never errors");
+}
+
+// id: p_out_exists
+// generator: invocations targeting pre-existing file, directory, and symlink destinations, with and without the force flag
+// predicate: without the flag the invocation refuses before any write and the destination bytes are unchanged; with the flag the destination is replaced wholly by the new artifact
+#[test]
+fn p_out_exists() {
+    todo_predicate!("without the flag the invocation refuses before any write and the destination bytes are unchanged; with the flag the destination is replaced wholly by the new artifact");
+}
