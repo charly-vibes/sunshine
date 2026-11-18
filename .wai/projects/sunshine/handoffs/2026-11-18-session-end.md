@@ -64,9 +64,10 @@ phase: research
 
 ## Next Steps
 
-1. sun-4y6 (pdf backend + audit parser) is the only unshipped backend: it owns
-   bk_pdf_annotations, bk_pdf_annex (annex-page carriage, decided), and the
-   pdf determinism scenarios.
-2. After pdf: declare p_single_ir, p_audit_pairing, p_ship_bar, p_profile,
-   p_zero_claim, p_out_exists and the audit round-trip scenario over all four
-   backends, then land sun-evg's render-dependent fleet-boundary tests.
+1. All four backends (md, html, org, pdf) and the cross-backend contracts are
+   landed and green. Remaining backlog is roadmap-level: p_single_ir (the
+   trait is the type-level guarantee; a mechanical test may not exist),
+   p_new_backend (admission path), p_ship_bar (fuzz-scale totality), audit
+   round-trip over generated suites, and NFC claim-key equality (sun-mkj).
+2. Cross-repo P3s live in bajan: sun-dt2 (export status filter + span
+   containment) and sun-4oe (proposal-import path).
