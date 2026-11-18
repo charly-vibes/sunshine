@@ -1,0 +1,11 @@
+id = "p-readonly-view"
+description = "render leaves the source document, descriptor, and manifest byte-hashes unchanged and writes no store path — the artifact is a view (fleet.boundaries fb_readonly_view)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "fleet_readonly_view_renders_without_touching_inputs", timeout_seconds = 60 },
+]

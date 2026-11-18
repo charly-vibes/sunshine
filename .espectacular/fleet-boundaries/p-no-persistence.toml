@@ -1,0 +1,11 @@
+id = "p-no-persistence"
+description = "sequential renders in a fresh temp dir produce byte-identical outputs, no state dir appears, and deleting a previous output never changes a later one (fleet.boundaries fb_no_persistence)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "fleet_no_persistence_outputs_are_rebuildable", timeout_seconds = 60 },
+]

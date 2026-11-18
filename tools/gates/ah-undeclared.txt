@@ -55,8 +55,5 @@ render-contract/p-stateless              # backends: sun-14e, sun-x7d, sun-tiv, 
 
 # fleet-boundaries (static claim/geometry owner landed with sun-e0f;
 # render-dependent -> sun-evg; seam/version contract decisions -> sun-mkj)
-fleet-boundaries/p-deletion-test        # sun-evg
-fleet-boundaries/p-no-persistence       # sun-evg
-fleet-boundaries/p-readonly-view        # sun-evg
 fleet-boundaries/p-seam-published       # sun-mkj
 fleet-boundaries/p-version-contract     # sun-mkj

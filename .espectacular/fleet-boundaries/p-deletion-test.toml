@@ -1,0 +1,11 @@
+id = "p-deletion-test"
+description = "the capability surface enumerated from the binary's help is exactly the tested set (render, audit); every capability dies with the tool (fleet.boundaries fb_deletion_test)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "fleet_deletion_test_capability_surface_dies_with_the_tool", timeout_seconds = 60 },
+]
