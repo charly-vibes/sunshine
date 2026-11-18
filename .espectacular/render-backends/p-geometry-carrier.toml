@@ -1,0 +1,11 @@
+id = "p-geometry-carrier"
+description = "the text backends carry locators as data and emit no drawing operators (render.backends bk_geometry_carrier)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "text_backends_render_no_geometry_operators", timeout_seconds = 60 },
+]

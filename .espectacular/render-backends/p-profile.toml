@@ -1,0 +1,11 @@
+id = "p-profile"
+description = "every emitted document names its profile version in the stamp and audits clean under that profile (render.backends bk_profile)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "every_backend_stamp_names_its_profile", timeout_seconds = 60 },
+]

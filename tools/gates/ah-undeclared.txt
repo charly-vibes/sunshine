@@ -35,16 +35,11 @@ audit-contract/p-roundtrip               # backends: sun-14e, sun-x7d, sun-tiv, 
 audit-contract/p-unparseable             # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 
 # render-backends (per-backend tickets; ship-bar properties -> sun-g0c)
-render-backends/p-audit-pairing          # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 render-backends/p-audit-priority         # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
-render-backends/p-geometry-carrier       # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 render-backends/p-new-backend            # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
-render-backends/p-profile                # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 render-backends/p-ship-bar               # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 
 # render-contract (sun-jh6)
-render-contract/p-zero-claim              # sun-xgc; backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
-render-contract/p-out-exists              # sun-jml; backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 render-contract/p-no-claim-semantics     # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 render-contract/p-no-extraction          # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6
 render-contract/p-source-immutable       # backends: sun-14e, sun-x7d, sun-tiv, sun-4y6

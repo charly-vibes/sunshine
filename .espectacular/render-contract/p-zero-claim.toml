@@ -1,0 +1,11 @@
+id = "p-zero-claim"
+description = "a strictly-valid zero-claim manifest renders every registered backend's artifact with the stamp and audits clean — empty is a state, never an error (render.contract rc_zero_claim; sun-xgc)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "every_backend_zero_claim_is_stamped", timeout_seconds = 60 },
+]

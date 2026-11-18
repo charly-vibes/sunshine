@@ -1,0 +1,11 @@
+id = "p-audit-pairing"
+description = "every shipped backend has an audit parser passing its round-trip gate over an anchored plus an unanchored-claims manifest (render.backends bk_audit_pairing)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "every_registered_backend_round_trips_clean", timeout_seconds = 60 },
+]
