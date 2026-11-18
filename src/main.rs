@@ -5,12 +5,9 @@
 //! the transformation of claim anchors into rendered artifacts — see
 //! `specs/fleet-boundaries.md`.
 
-mod envelope;
-mod manifest;
-
 use clap::{Parser, Subcommand};
-use envelope::{ok_envelope, EnvelopeKind, WeaveError};
-use manifest::Manifest;
+use sunshine::envelope::{ok_envelope, Envelope, EnvelopeKind, WeaveError};
+use sunshine::manifest::Manifest;
 use std::process::ExitCode;
 
 #[derive(Parser)]
@@ -92,7 +89,7 @@ fn render(
     _dsc: &std::path::Path,
     format: &str,
     _out: &std::path::Path,
-) -> Result<envelope::Envelope, WeaveError> {
+) -> Result<Envelope, WeaveError> {
     // rc_closed_formats: the format set is closed and enumerated.
     const FORMATS: [&str; 4] = ["pdf", "md", "org", "html"];
     if !FORMATS.contains(&format) {
@@ -133,7 +130,7 @@ fn render(
 fn audit(
     _artifact: &std::path::Path,
     against: &std::path::Path,
-) -> Result<envelope::Envelope, WeaveError> {
+) -> Result<Envelope, WeaveError> {
     if !against.exists() {
         return Err(WeaveError::new(
             "E_MANIFEST_MISSING",
@@ -180,8 +177,8 @@ mod tests {
         assert_eq!(err.code, "E_MANIFEST_MISSING");
     }
 
-    fn sealed_manifest() -> crate::manifest::Manifest {
-        use crate::manifest::{Claim, EvidenceSpan, Locator, Manifest, Provenance};
+    fn sealed_manifest() -> sunshine::manifest::Manifest {
+        use sunshine::manifest::{Claim, EvidenceSpan, Locator, Manifest, Provenance};
         let mut manifest = Manifest {
             schema_version: "0.1".to_string(),
             claims: vec![Claim {
