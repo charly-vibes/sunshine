@@ -2,13 +2,12 @@
 //!
 //! Purpose: bind `p_schema_published` by interpreting the checked-in
 //! `schema/anchor-manifest.schema.json` — never a second copy of the field
-//! lists — and asserting it accepts accepted manifests and rejects refused
-//! ones.
+//! lists — asserting accepted manifests pass and refused ones fail.
 //!
-//! Responsibilities: implement the draft-07 keyword subset the document uses
-//! (`type`, `required`, `properties`, `additionalProperties: false`, `items`,
-//! `minItems`, `enum`, `oneOf`, `pattern`), resolve chained local `$ref`s into
-//! `definitions`, and compare the schema's field sets with the parser's.
+//! Responsibilities: implement the draft-07 subset in use (`type`, `required`,
+//! `properties`, `additionalProperties: false`, `items`, `minItems`, `enum`,
+//! `oneOf`, `pattern`), resolve local `$ref` chains, and compare field sets
+//! with the parser's.
 //!
 //! Rationale: publication is meaningful only if the document a producer reads
 //! is the document these tests enforce.
@@ -51,7 +50,6 @@ fn definition_required(schema: &Value, definition: &str) -> BTreeSet<String> {
         .unwrap_or_else(|| panic!("schema defines `required` for `{definition}`"))
         .iter().filter_map(Value::as_str).map(str::to_string).collect()
 }
-
 fn definition_properties(schema: &Value, definition: &str) -> BTreeSet<String> {
     let pointer = format!("/definitions/{definition}/properties");
     schema.pointer(&pointer).and_then(Value::as_object)
@@ -61,9 +59,7 @@ fn definition_properties(schema: &Value, definition: &str) -> BTreeSet<String> {
 
 // === The published schema, interpreted =====================================
 
-fn validate(schema: &Value, instance: &Value) -> Result<(), String> {
-    validate_at(schema, schema, instance, "$")
-}
+fn validate(schema: &Value, instance: &Value) -> Result<(), String> { validate_at(schema, schema, instance, "$") }
 
 fn validate_at(root: &Value, schema: &Value, instance: &Value, path: &str) -> Result<(), String> {
     let schema = resolve_ref(root, schema)?;
@@ -124,9 +120,7 @@ fn check_enum(schema: &Value, instance: &Value, path: &str) -> Result<(), String
     let Some(allowed) = schema.get("enum").and_then(Value::as_array) else {
         return Ok(());
     };
-    if allowed.iter().any(|candidate| candidate == instance) {
-        return Ok(());
-    }
+    if allowed.iter().any(|candidate| candidate == instance) { return Ok(()); }
     Err(format!("{path}: {instance} is not one of {allowed:?}"))
 }
 
@@ -172,9 +166,7 @@ fn check_required(schema: &Value, object: &Map<String, Value>, path: &str) -> Re
         return Ok(());
     };
     for name in required.iter().filter_map(Value::as_str) {
-        if !object.contains_key(name) {
-            return Err(format!("{path}: missing required field `{name}`"));
-        }
+        if !object.contains_key(name) { return Err(format!("{path}: missing required field `{name}`")); }
     }
     Ok(())
 }
@@ -183,16 +175,25 @@ fn check_array(root: &Value, schema: &Value, instance: &Value, path: &str) -> Re
     let Some(items) = instance.as_array() else {
         return Ok(());
     };
-    if let Some(item_schema) = schema.get("items") {
-        for (index, item) in items.iter().enumerate() {
-            validate_at(root, item_schema, item, &format!("{path}[{index}]"))?;
-        }
-    }
+    check_items(root, schema, items, path)?;
+    check_min_items(schema, items.len(), path)
+}
+
+fn check_items(root: &Value, schema: &Value, items: &[Value], path: &str) -> Result<(), String> {
+    let Some(item_schema) = schema.get("items") else {
+        return Ok(());
+    };
+    items.iter().enumerate().try_for_each(|(index, item)| {
+        validate_at(root, item_schema, item, &format!("{path}[{index}]"))
+    })
+}
+
+fn check_min_items(schema: &Value, found: usize, path: &str) -> Result<(), String> {
     let Some(minimum) = schema.get("minItems").and_then(Value::as_u64) else {
         return Ok(());
     };
-    if (items.len() as u64) < minimum {
-        return Err(format!("{path}: needs at least {minimum} item(s), found {}", items.len()));
+    if (found as u64) < minimum {
+        return Err(format!("{path}: needs at least {minimum} item(s), found {found}"));
     }
     Ok(())
 }
