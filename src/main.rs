@@ -6,9 +6,11 @@
 //! `specs/fleet-boundaries.md`.
 
 mod envelope;
+mod manifest;
 
 use clap::{Parser, Subcommand};
 use envelope::{ok_envelope, EnvelopeKind, WeaveError};
+use manifest::Manifest;
 use std::process::ExitCode;
 
 #[derive(Parser)]
@@ -52,18 +54,31 @@ enum Command {
 fn main() -> ExitCode {
     let cli = Cli::parse();
     let result = match cli.command {
-        Command::Render { manifest, dsc, format, out } => {
-            render(&manifest, &dsc, &format, &out)
-        }
+        Command::Render {
+            manifest,
+            dsc,
+            format,
+            out,
+        } => render(&manifest, &dsc, &format, &out),
         Command::Audit { artifact, against } => audit(&artifact, &against),
     };
     match result {
         Ok(env) => {
-            println!("{}", serde_json::to_string_pretty(&env).expect("envelope serializes"));
-            if env.ok { ExitCode::SUCCESS } else { ExitCode::FAILURE }
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&env).expect("envelope serializes")
+            );
+            if env.ok {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::FAILURE
+            }
         }
         Err(err) => {
-            println!("{}", serde_json::to_string_pretty(&err.to_envelope()).expect("envelope serializes"));
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&err.to_envelope()).expect("envelope serializes")
+            );
             ExitCode::FAILURE
         }
     }
@@ -95,6 +110,17 @@ fn render(
             "pass --manifest with a bajan-exported claim anchor manifest",
         ));
     }
+    // am_strict_parse + am_digest: the seam refuses before any backend work,
+    // so an invalid or tampered manifest never reaches a renderer.
+    let raw = std::fs::read_to_string(manifest).map_err(|err| {
+        WeaveError::new(
+            "E_MANIFEST_UNREADABLE",
+            format!("cannot read manifest {}: {err}", manifest.display()),
+            "pass a readable bajan-exported claim anchor manifest",
+        )
+    })?;
+    let parsed = Manifest::parse_str(&raw)?;
+    parsed.verify_digest()?;
     Err(WeaveError::new(
         "E_UNIMPLEMENTED",
         "backend not yet implemented (v0.1 wires the contract surface)",
@@ -104,7 +130,10 @@ fn render(
 
 /// `specs/audit-contract.md` (`ac_roundtrip`): audit(render(m)) == m under
 /// published canonicalization. v0.1 refuses artifacts it has no parser for.
-fn audit(_artifact: &std::path::Path, against: &std::path::Path) -> Result<envelope::Envelope, WeaveError> {
+fn audit(
+    _artifact: &std::path::Path,
+    against: &std::path::Path,
+) -> Result<envelope::Envelope, WeaveError> {
     if !against.exists() {
         return Err(WeaveError::new(
             "E_MANIFEST_MISSING",
@@ -125,16 +154,128 @@ mod tests {
 
     #[test]
     fn unknown_format_is_refused_with_remediation() {
-        let err = render(std::path::Path::new("/nonexistent"), std::path::Path::new("/nonexistent"), "rst", std::path::Path::new("/tmp/out"))
-            .expect_err("rst is not in the closed format set");
+        let err = render(
+            std::path::Path::new("/nonexistent"),
+            std::path::Path::new("/nonexistent"),
+            "rst",
+            std::path::Path::new("/tmp/out"),
+        )
+        .expect_err("rst is not in the closed format set");
         assert_eq!(err.code, "E_FORMAT");
-        assert!(err.remediation.contains("pdf"), "remediation names the closed set");
+        assert!(
+            err.remediation.contains("pdf"),
+            "remediation names the closed set"
+        );
     }
 
     #[test]
     fn missing_manifest_refused_before_format_work() {
-        let err = render(std::path::Path::new("/nonexistent"), std::path::Path::new("/nonexistent"), "md", std::path::Path::new("/tmp/out"))
-            .expect_err("missing manifest must refuse");
+        let err = render(
+            std::path::Path::new("/nonexistent"),
+            std::path::Path::new("/nonexistent"),
+            "md",
+            std::path::Path::new("/tmp/out"),
+        )
+        .expect_err("missing manifest must refuse");
         assert_eq!(err.code, "E_MANIFEST_MISSING");
+    }
+
+    fn sealed_manifest() -> crate::manifest::Manifest {
+        use crate::manifest::{Claim, EvidenceSpan, Locator, Manifest, Provenance};
+        let mut manifest = Manifest {
+            schema_version: "0.1".to_string(),
+            claims: vec![Claim {
+                claim_key: "a".to_string(),
+                status: "active".to_string(),
+                text: "claim text".to_string(),
+                evidence_span: EvidenceSpan::Present {
+                    episode_id: "ep-1".to_string(),
+                    text: "evidence".to_string(),
+                },
+                episode_lineage: vec!["ep-1".to_string()],
+                locator: Locator {
+                    scheme: "text-range".to_string(),
+                    selector: "local:ep-1".to_string(),
+                },
+                hedges: vec![],
+                provenance: Provenance {
+                    extractor_version: "extract-1".to_string(),
+                    adopting_actor: "actor".to_string(),
+                    adoption_time: "2026-11-18T00:00:00Z".to_string(),
+                },
+            }],
+            digest: String::new(),
+        };
+        manifest.digest = manifest.computed_digest();
+        manifest
+    }
+
+    fn temp_manifest(name: &str, body: &str) -> std::path::PathBuf {
+        let path =
+            std::env::temp_dir().join(format!("sunshine-{}-{name}.json", std::process::id()));
+        std::fs::write(&path, body).expect("temp manifest writes");
+        path
+    }
+
+    #[test]
+    fn render_parses_a_valid_manifest_then_reports_unimplemented() {
+        let body = serde_json::to_string(&sealed_manifest()).expect("manifest serializes");
+        let path = temp_manifest("valid", &body);
+        let err = render(
+            &path,
+            std::path::Path::new("/nonexistent"),
+            "md",
+            std::path::Path::new("/tmp/out"),
+        )
+        .expect_err("backends are still unimplemented");
+        assert_eq!(err.code, "E_UNIMPLEMENTED");
+        std::fs::remove_file(&path).expect("temp manifest removed");
+    }
+
+    #[test]
+    fn render_refuses_a_tampered_manifest() {
+        let mut manifest = sealed_manifest();
+        manifest.claims[0].text = "tampered".to_string();
+        let body = serde_json::to_string(&manifest).expect("manifest serializes");
+        let path = temp_manifest("tampered", &body);
+        let err = render(
+            &path,
+            std::path::Path::new("/nonexistent"),
+            "md",
+            std::path::Path::new("/tmp/out"),
+        )
+        .expect_err("a stale digest refuses before any backend work");
+        assert_eq!(err.code, "E_DIGEST_MISMATCH");
+        std::fs::remove_file(&path).expect("temp manifest removed");
+    }
+
+    #[test]
+    fn render_refuses_an_unknown_field() {
+        let body = serde_json::to_string(&sealed_manifest()).expect("manifest serializes");
+        let with_extra = format!("{{\"extra\":true,{}", &body[1..]);
+        let path = temp_manifest("unknown-field", &with_extra);
+        let err = render(
+            &path,
+            std::path::Path::new("/nonexistent"),
+            "md",
+            std::path::Path::new("/tmp/out"),
+        )
+        .expect_err("unknown fields refuse at the seam");
+        assert_eq!(err.code, "E_MANIFEST_STRICT");
+        assert!(err.message.contains("extra"), "{}", err.message);
+        std::fs::remove_file(&path).expect("temp manifest removed");
+    }
+
+    #[test]
+    fn render_refuses_an_unreadable_manifest() {
+        let directory = std::env::temp_dir();
+        let err = render(
+            &directory,
+            std::path::Path::new("/nonexistent"),
+            "md",
+            std::path::Path::new("/tmp/out"),
+        )
+        .expect_err("a directory is not a readable manifest");
+        assert_eq!(err.code, "E_MANIFEST_UNREADABLE");
     }
 }

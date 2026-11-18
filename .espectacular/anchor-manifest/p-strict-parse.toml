@@ -1,0 +1,15 @@
+id = "p-strict-parse"
+description = "unknown fields and duplicate claim keys refuse parsing with machine-readable reasons; episode presence is a join-time concern, not a parse-time one (anchor.manifest am_strict_parse)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.2"
+
+[tests]
+cargo = [
+    { flags = "unknown_field_refuses_naming_the_field", timeout_seconds = 60 },
+    { flags = "duplicate_claim_keys_refuse", timeout_seconds = 60 },
+    { flags = "duplicate_json_keys_refuse", timeout_seconds = 60 },
+    { flags = "duplicate_evidence_field_refuses", timeout_seconds = 60 },
+    { flags = "unknown_field_in_evidence_span_refuses", timeout_seconds = 60 },
+]

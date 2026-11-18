@@ -1,0 +1,13 @@
+id = "p-semantic-locator"
+description = "a locator parses as scheme plus selector payload; a device-coordinate payload cannot parse (anchor.manifest am_semantic_locator; consumer half)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.2"
+
+[tests]
+cargo = [
+    { flags = "locator_parses_as_scheme_plus_selector", timeout_seconds = 60 },
+    { flags = "device_coordinate_locator_refuses", timeout_seconds = 60 },
+    { flags = "blank_locator_component_refuses", timeout_seconds = 60 },
+]

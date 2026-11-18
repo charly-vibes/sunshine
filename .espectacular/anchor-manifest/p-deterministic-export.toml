@@ -1,0 +1,12 @@
+id = "p-deterministic-export"
+description = "canonical serialization is byte-identical under stable claim-key ordering regardless of input order (anchor.manifest am_deterministic_export; consumer half of the same canonical form the exporter must emit)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.2"
+
+[tests]
+cargo = [
+    { flags = "canonical_bytes_are_identical_across_claim_order", timeout_seconds = 60 },
+    { flags = "canonical_bytes_are_stable_across_runs", timeout_seconds = 60 },
+]

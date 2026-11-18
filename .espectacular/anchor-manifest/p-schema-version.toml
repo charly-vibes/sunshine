@@ -1,0 +1,12 @@
+id = "p-schema-version"
+description = "schema_version is carried and refused when unsupported, with a machine-readable refusal naming the supported set (anchor.manifest am_schema_version; consumer half)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.2"
+
+[tests]
+cargo = [
+    { flags = "schema_version_accepts_published_version", timeout_seconds = 60 },
+    { flags = "schema_version_refuses_unknown_version_naming_supported_set", timeout_seconds = 60 },
+]

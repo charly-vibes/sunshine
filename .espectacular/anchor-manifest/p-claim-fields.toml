@@ -1,0 +1,17 @@
+id = "p-claim-fields"
+description = "each claim record carries exactly the published field set; a missing or extra field refuses; a multi-episode claim keeps one primary span and names every supporting episode (anchor.manifest am_claim_fields)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.2"
+
+[tests]
+cargo = [
+    { flags = "claim_missing_required_field_refuses", timeout_seconds = 60 },
+    { flags = "claim_with_extra_field_refuses", timeout_seconds = 60 },
+    { flags = "multi_episode_claim_keeps_one_primary_span_and_full_lineage", timeout_seconds = 60 },
+    { flags = "absent_marker_parses_and_canonicalizes", timeout_seconds = 60 },
+    { flags = "absent_marker_carrying_span_fields_refuses", timeout_seconds = 60 },
+    { flags = "absent_marker_missing_reason_refuses", timeout_seconds = 60 },
+    { flags = "empty_episode_lineage_refuses", timeout_seconds = 60 },
+]

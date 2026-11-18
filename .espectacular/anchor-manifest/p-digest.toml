@@ -1,0 +1,13 @@
+id = "p-digest"
+description = "the digest is sha256 over the canonical form with the digest field excluded; any other mutation changes it and mutating the digest field alone does not (anchor.manifest am_digest; manifest half — artifact stamping is render-contract)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.2"
+
+[tests]
+cargo = [
+    { flags = "digest_is_sha256_of_canonical_form_without_digest_field", timeout_seconds = 60 },
+    { flags = "other_field_mutation_changes_digest", timeout_seconds = 60 },
+    { flags = "digest_field_mutation_alone_keeps_hashed_form", timeout_seconds = 60 },
+]
