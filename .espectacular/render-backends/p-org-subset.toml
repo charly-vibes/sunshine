@@ -1,0 +1,22 @@
+# Purpose: bind the strict org profile (`render.backends` `bk_org_subset`).
+# Responsibilities: name the tests that prove the emitted org grammar, the
+# per-claim property drawer carrying every audited field, and the paired audit
+# parser's round-trip, named drift, zero-claim, and refusal behavior.
+# Rationale: a backend ships with its parser or not at all (`bk_audit_pairing`),
+# so the profile scenario and its round-trip are declared as one contract.
+id = "p-org-subset"
+description = "emitted org stays inside the strict profile — no babel, no tables, no export-block positioning, no file links; claim headings carry the full property drawer and the paired parser recovers every audited field (render.backends bk_org_subset)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "org_emission_stays_inside_profile", timeout_seconds = 60 },
+    { flags = "org_property_drawer_carries_claim_fields", timeout_seconds = 60 },
+    { flags = "org_audit_is_clean_for_unmodified_artifact", timeout_seconds = 60 },
+    { flags = "org_audit_reports_named_drift", timeout_seconds = 60 },
+    { flags = "org_zero_claim_renders_stamped_no_op", timeout_seconds = 60 },
+    { flags = "org_audit_refuses_foreign_manifest_and_profile", timeout_seconds = 60 },
+]

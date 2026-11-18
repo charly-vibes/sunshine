@@ -1,0 +1,21 @@
+# Purpose: bind the html self-contained profile contract (`render.backends`
+# `p_html_selfcontained`, `bk_html_selfcontained`).
+# Responsibilities: name the tests that pin one self-contained document — no
+# external assets or network references — an embedded manifest that parses
+# back, and an audit that is clean unmodified and names drift on edits.
+# Rationale: a property with no named test is an aspiration, not a contract.
+id = "p-html-selfcontained"
+description = "the html backend emits one self-contained document with visible claim markup, unanchored claims in a visible annex, and the manifest embedded as JSON that parses back; no external asset or network reference appears, and the audit is clean unmodified while naming drift on claim edits (render.backends bk_html_selfcontained)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "html_is_self_contained", timeout_seconds = 60 },
+    { flags = "html_embedded_manifest_round_trips", timeout_seconds = 60 },
+    { flags = "html_audit_is_clean_for_unmodified_artifact", timeout_seconds = 60 },
+    { flags = "html_audit_reports_content_drift", timeout_seconds = 60 },
+    { flags = "html_zero_claim_renders_stamped_no_op", timeout_seconds = 60 },
+]

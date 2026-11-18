@@ -1,0 +1,16 @@
+# Purpose: bind the degradation clause (`render.backends` `bk_degrade`).
+# Responsibilities: name the test proving md output stays legible to tools
+# that ignore the profile syntax.
+# Rationale: bindings must be additive markup, never a replacement for the
+# narrative and claim prose a plain reader sees.
+id = "p-degrade"
+description = "md output stripped of its profile syntax preserves the narrative and claim prose legibly for tools ignorant of the profile (render.backends bk_degrade)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "md_stripped_text_keeps_prose", timeout_seconds = 60 },
+]

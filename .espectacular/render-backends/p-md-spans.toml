@@ -1,0 +1,21 @@
+# Purpose: bind the md profile contract (`render.backends` `bk_md_spans`).
+# Responsibilities: name the tests that pin pandoc spans, the commonmark
+# comment flavor, the shared claims fields, named drift, and the zero-claim
+# stamped no-op.
+# Rationale: a backend without a named, passing round-trip is unshipped
+# (`bk_audit_pairing`), so the parser's evidence lives in this declaration.
+id = "p-md-spans"
+description = "the md backend emits pandoc bracketed spans carrying every fused claim key, moves bindings to HTML comments in the commonmark flavor, and both flavors carry a frontmatter render stamp plus a claims section with identical claim fields that round-trip through the audit (render.backends bk_md_spans)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "md_pandoc_spans_carry_claim_keys", timeout_seconds = 60 },
+    { flags = "md_commonmark_moves_bindings_to_comments", timeout_seconds = 60 },
+    { flags = "md_claims_section_round_trips", timeout_seconds = 60 },
+    { flags = "md_audit_reports_named_drift", timeout_seconds = 60 },
+    { flags = "md_zero_claim_renders_stamped_no_op", timeout_seconds = 60 },
+]

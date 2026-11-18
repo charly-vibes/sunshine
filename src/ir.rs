@@ -19,16 +19,21 @@
 //! marker instead of a guessed position, and fusion stays a list so an audit
 //! can split an anchor back into the claims that produced it.
 
+mod descriptor;
+mod normalize;
+
 use crate::envelope::WeaveError;
 use crate::manifest::{Claim, EvidenceSpan, Manifest};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
-use unicode_normalization::UnicodeNormalization;
-use unicode_segmentation::UnicodeSegmentation;
+use descriptor::{episode_absent, strict};
+use normalize::{locate, normalize_mapped, Normalized};
 
 /// Machine-readable reason carried by a span that locates in its episode but
 /// lies outside every declared `order` entry. The published fallback is the
 /// end of the document (`ai_reading_order`).
+pub use descriptor::{Descriptor, OrderEntry, DESCRIPTOR_VERSION};
+
 pub const UNORDERED_REASON: &str = "descriptor_order_missing";
 /// The declared render fallback for an unordered span.
 pub const UNORDERED_FALLBACK: &str = "end_of_document";
@@ -38,96 +43,6 @@ pub const UNANCHORED_MISS: &str = "evidence_not_contained";
 /// Machine-readable reason carried by a typed absent marker; the exporter's
 /// prose rides `Unanchored::detail` instead of the reason.
 pub const UNANCHORED_ABSENT: &str = "absent_marker";
-
-/// One episode's verbatim text. Episode text lives here, not in the manifest
-/// (`ai_episode_presence`).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct DescriptorEpisode {
-    pub episode_id: String,
-    pub text: String,
-}
-
-/// One ordered slice of an episode: char offsets `start..end` (half-open) in
-/// reading order.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct OrderEntry {
-    pub episode_id: String,
-    pub start: usize,
-    pub end: usize,
-}
-
-/// The v1 descriptor: episodes plus their reading-order slices. `order`
-/// entries are in reading order and may cover a subset of each episode; the
-/// full DSC logical structure is sunset's to own, this projection carries only
-/// what the join reads.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Descriptor {
-    pub episodes: Vec<DescriptorEpisode>,
-    pub order: Vec<OrderEntry>,
-}
-
-impl Descriptor {
-    /// Parse the published descriptor shape; refusals name the input.
-    pub fn parse_str(raw: &str) -> Result<Self, WeaveError> {
-        Self::parse_named(raw, "descriptor")
-    }
-
-    /// Parse with an explicit input name so a refusal can name the document
-    /// that failed (`ai_descriptor_required`).
-    pub fn parse_named(raw: &str, name: &str) -> Result<Self, WeaveError> {
-        let descriptor: Descriptor = serde_json::from_str(raw)
-            .map_err(|err| strict(name, format!("does not satisfy the v1 schema: {err}")))?;
-        descriptor.validate(name)?;
-        Ok(descriptor)
-    }
-
-    /// Require descriptor input: absence refuses naming the input, because
-    /// rendering from a manifest alone is impossible.
-    pub fn parse_input(input: Option<&str>, name: &str) -> Result<Self, WeaveError> {
-        let Some(raw) = input else {
-            return Err(WeaveError::new(
-                "E_DESCRIPTOR_MISSING",
-                format!("descriptor `{name}` was not provided"),
-                "supply the descriptor document; a manifest alone cannot carry episode text or reading order",
-            ));
-        };
-        Self::parse_named(raw, name)
-    }
-
-    /// Look up one episode's verbatim text.
-    pub fn episode(&self, episode_id: &str) -> Option<&DescriptorEpisode> {
-        self.episodes.iter().find(|episode| episode.episode_id == episode_id)
-    }
-
-    /// Refuse duplicate episode ids, order entries naming absent episodes,
-    /// duplicate order entries, and offsets outside the episode's characters.
-    pub fn validate(&self, name: &str) -> Result<(), WeaveError> {
-        let mut widths: BTreeMap<&str, usize> = BTreeMap::new();
-        for episode in &self.episodes {
-            let width = episode.text.chars().count();
-            if widths.insert(episode.episode_id.as_str(), width).is_some() {
-                return Err(strict(name, format!("duplicates episode_id `{}`", episode.episode_id)));
-            }
-        }
-        let mut seen: BTreeSet<(&str, usize, usize)> = BTreeSet::new();
-        for entry in &self.order {
-            let Some(&width) = widths.get(entry.episode_id.as_str()) else {
-                return Err(strict(name, format!("orders episode `{}` it does not carry", entry.episode_id)));
-            };
-            if entry.start > entry.end || entry.end > width {
-                return Err(strict(name, format!("order entry `{}` {}..{} is outside the episode's {width} characters", entry.episode_id, entry.start, entry.end)));
-            }
-            let key = (entry.episode_id.as_str(), entry.start, entry.end);
-            if !seen.insert(key) {
-                return Err(strict(name, format!("duplicates order entry `{}` {}..{}", entry.episode_id, entry.start, entry.end)));
-            }
-        }
-        Ok(())
-    }
-}
 
 /// One anchor: a half-open character range over `Ir::text` carrying every
 /// claim key whose evidence maps there (`ai_charrange_anchor`).
@@ -172,6 +87,10 @@ pub struct Ir {
     pub anchors: Vec<Anchor>,
     pub unordered: Vec<Unordered>,
     pub unanchored: Vec<Unanchored>,
+    /// The source manifest, in canonical claim-key order. Backends read claim
+    /// fields and embed the manifest from here — never from the input files —
+    /// so `ai_single_ir` holds without a second input path.
+    pub manifest: Manifest,
 }
 
 impl Ir {
@@ -231,7 +150,20 @@ pub fn join(manifest: &Manifest, descriptor: &Descriptor) -> Result<Ir, WeaveErr
     let anchors = fuse(fused);
     unordered.sort_by(|left, right| left.claim_key.cmp(&right.claim_key));
     unanchored.sort_by(|left, right| left.claim_key.cmp(&right.claim_key));
-    Ok(Ir { text, anchors, unordered, unanchored })
+    Ok(Ir { text, anchors, unordered, unanchored, manifest: canonical(manifest) })
+}
+
+/// The manifest as the IR carries it: claims sorted by claim key, everything
+/// else untouched (`ai_no_semantics`).
+fn canonical(manifest: &Manifest) -> Manifest {
+    let mut claims = manifest.claims.clone();
+    claims.sort_by(|left, right| left.claim_key.cmp(&right.claim_key));
+    Manifest {
+        schema_version: manifest.schema_version.clone(),
+        claims,
+        relations: manifest.relations.clone(),
+        digest: manifest.digest.clone(),
+    }
 }
 
 /// Where one claim landed in the join.
@@ -335,65 +267,4 @@ fn fuse(fused: BTreeMap<(usize, usize), BTreeSet<String>>) -> Vec<Anchor> {
             .cmp(&(right.start, right.end - right.start, right.claim_keys.first()))
     });
     anchors
-}
-
-/// A normalized string plus, per normalized char, the verbatim source range; indices are character offsets, never bytes.
-struct Normalized { text: String, map: Vec<(usize, usize)> }
-
-/// Apply the fleet whitespace rule to the episode (NFC per grapheme cluster,
-/// whitespace runs collapsed to one space, ends trimmed) while recording the
-/// verbatim range behind every normalized character.
-fn normalize_mapped(text: &str) -> Normalized {
-    let mut normalized = Normalized { text: String::new(), map: Vec::new() };
-    let mut pending: Option<(usize, usize)> = None;
-    let mut offset = 0usize;
-    for grapheme in text.graphemes(true) {
-        let start = offset;
-        offset += grapheme.chars().count();
-        let cluster: String = grapheme.nfc().collect();
-        if cluster.chars().all(char::is_whitespace) {
-            if !normalized.text.is_empty() {
-                pending = Some(pending.map_or((start, offset), |(first, _)| (first, offset)));
-            }
-            continue;
-        }
-        if let Some(range) = pending.take() {
-            normalized.text.push(' ');
-            normalized.map.push(range);
-        }
-        for character in cluster.chars() {
-            normalized.text.push(character); normalized.map.push((start, offset));
-        }
-    }
-    normalized
-}
-
-/// Locate the first occurrence of the normalized span in the cached normalized
-/// episode, then map that match back to verbatim char offsets. Empty spans
-/// never locate.
-fn locate(episode: &Normalized, span: &str) -> Option<(usize, usize)> {
-    let span = normalize_mapped(span).text;
-    if span.is_empty() { return None; }
-    let byte = episode.text.find(&span)?;
-    let start = episode.text[..byte].chars().count();
-    let end = start + span.chars().count();
-    Some((episode.map[start].0, episode.map[end - 1].1))
-}
-
-/// A strictness refusal naming the descriptor input.
-fn strict(name: &str, detail: String) -> WeaveError {
-    WeaveError::new(
-        "E_DESCRIPTOR_STRICT",
-        format!("descriptor `{name}` {detail}"),
-        "fix the descriptor input; v1 refuses unknown fields, duplicate episodes and order entries, and out-of-bounds offsets",
-    )
-}
-
-/// A refusal naming the episode the manifest requires and the descriptor lacks (`ai_episode_presence`).
-fn episode_absent(episode_id: &str) -> WeaveError {
-    WeaveError::new(
-        "E_EPISODE_ABSENT",
-        format!("manifest names episode `{episode_id}` that the descriptor does not carry"),
-        "supply the descriptor that carries this episode, or re-export the manifest against the descriptor's episode set",
-    )
 }

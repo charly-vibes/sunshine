@@ -205,7 +205,7 @@ impl Manifest {
     pub fn computed_digest(&self) -> String {
         let mut hasher = Sha256::new();
         hasher.update(self.canonical_bytes());
-        format!("sha256:{}", hex(&hasher.finalize()))
+        format!("sha256:{}", hex_digest(&hasher.finalize()))
     }
 
     /// Refuse a manifest whose carried digest does not cover its content.
@@ -352,7 +352,7 @@ fn check_locator(index: usize, claim: &Claim) -> Result<(), WeaveError> {
 }
 
 /// Lowercase hex, no separators — the published digest encoding.
-fn hex(bytes: &[u8]) -> String {
+pub fn hex_digest(bytes: &[u8]) -> String {
     let mut out = String::with_capacity(bytes.len() * 2);
     for byte in bytes {
         out.push(char::from_digit((byte >> 4) as u32, 16).expect("nibble is hex"));

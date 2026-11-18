@@ -180,7 +180,11 @@ fn sample_ir() -> Ir {
 
 fn assert_schema_fields(value: &Value) {
     let missing: Vec<String> = [
-        missing_fields("ir", value, &["text", "anchors", "unordered", "unanchored"]),
+        missing_fields(
+            "ir",
+            value,
+            &["text", "anchors", "unordered", "unanchored", "manifest"],
+        ),
         missing_fields("anchor", &value["anchors"][0], &["start", "end", "claim_keys"]),
         missing_fields(
             "unordered",
@@ -220,7 +224,17 @@ fn published_ir_model_round_trips() {
     tampered["style"] = json!("bold");
     assert!(serde_json::from_value::<Ir>(tampered).is_err(), "unknown fields refuse");
 
-    let empty = Ir { text: String::new(), anchors: vec![], unordered: vec![], unanchored: vec![] };
+    let empty_manifest = Manifest::parse_str(
+        r#"{"schema_version":"0.1","claims":[],"digest":"sha256:empty"}"#,
+    )
+    .expect("the empty manifest parses");
+    let empty = Ir {
+        text: String::new(),
+        anchors: vec![],
+        unordered: vec![],
+        unanchored: vec![],
+        manifest: empty_manifest,
+    };
     let round = serde_json::from_str::<Ir>(&serde_json::to_string(&empty).unwrap());
     assert_eq!(round.expect("empty IR round-trips"), empty);
 }

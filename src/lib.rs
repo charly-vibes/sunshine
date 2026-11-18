@@ -13,6 +13,8 @@
 //! `#[cfg(test)]` internals.
 
 pub mod audit;
+pub mod backends;
+pub mod cli;
 pub mod envelope;
 pub mod ir;
 pub mod manifest;
