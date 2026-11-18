@@ -1,0 +1,5 @@
+---
+tags: [pipeline-run:tdd-ro5u-2026-11-18-sun-mqs-anchor-manifest-schema-strict-parser, pipeline-step:orient]
+---
+
+ORIENT: ticket=sun-mqs lane=afk base_commit=dc93f18 (HEAD 2c3ca55, advanced by this session's sun-llk/sun-ea6/sun-e5v/sun-acy commits — no overlap with src/manifest.rs). files=specs/anchor-manifest.md, src/manifest.rs, .espectacular/anchor-manifest/. Constraints in scope: am_schema_version, am_strict_parse (unknown fields + duplicate claim keys only after sun-llk), am_claim_fields (exact field set; multi-episode primary span + full lineage per sun-ea6), am_semantic_locator (scheme + selector payload, no device coordinates), am_deterministic_export (canonical claim-key ordering), am_digest (sha256 over canonical form excluding the digest field). Out of scope: relations (sun-t2m), export command (bajan), artifact stamping (render-contract), NFC key equality (p_claim_key_canon, sun-mkj backlog), episode presence (sun-llk landed it as join-time, sun-30y). ah backlog today: 11 anchor-manifest scenarios undeclared.
