@@ -1,0 +1,19 @@
+# Purpose: bind the atomic write contract (`render.contract` `rc_atomic_write`).
+# Responsibilities: name the tests that prove a write replaces its destination
+# wholly and that an interrupted write leaves no partial artifact.
+# Rationale: "whole or not at all" is only a contract if a failure path is
+# exercised, so the named tests inject the failure.
+id = "p-atomic-write"
+description = "an output artifact is written whole or not at all; a failed write leaves no partial file (render.contract rc_atomic_write)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "atomic_write_replaces_destination_wholly", timeout_seconds = 60 },
+    { flags = "atomic_write_failure_leaves_no_partial_file", timeout_seconds = 60 },
+    { flags = "atomic_write_rename_failure_keeps_destination_directory", timeout_seconds = 60 },
+    { flags = "concurrent_writes_use_distinct_temporary_paths", timeout_seconds = 60 },
+]

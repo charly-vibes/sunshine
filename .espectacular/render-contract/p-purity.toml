@@ -1,0 +1,16 @@
+# Purpose: bind the purity contract (`render.contract` `rc_purity`).
+# Responsibilities: name the test that builds the stamp and write twice from
+# identical inputs and compares bytes.
+# Rationale: determinism is observable only across independent runs, so the
+# test runs the same inputs through the public surface twice.
+id = "p-purity"
+description = "render is a pure function of its inputs: identical inputs yield byte-identical stamps and output bytes (render.contract rc_purity)"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "stamp_and_write_are_byte_identical_across_runs", timeout_seconds = 60 },
+]

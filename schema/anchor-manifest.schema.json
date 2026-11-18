@@ -1,0 +1,127 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/charly-vibes/sunshine/schema/anchor-manifest.schema.json",
+  "title": "Anchor manifest",
+  "description": "Published shape of the anchor manifest at the bajan/sunshine seam (specs/anchor-manifest.md). Every object closes its field set, so an unknown field is a refusal rather than a warning (am_strict_parse).",
+  "$comment": "Purpose: publish the manifest shape the exporter produces and the consumer parses (am_schema_published). Responsibilities: pin the version enum, the exact claim/locator/provenance/relation field sets, the two evidence_span variants, the optional relations section, and the digest encoding. Rationale: both sides conform to this one document, so the schema is the single source that tests interpret instead of restating the field lists. Parser-only checks that this document does not express: duplicate claim keys, Unicode NFC equality (pending), and relation dangling endpoints or self-edges.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "claims", "digest"],
+  "properties": {
+    "schema_version": {
+      "description": "Manifest schema version; a consumer publishes support per version (am_schema_version).",
+      "type": "string",
+      "enum": ["0.1"]
+    },
+    "claims": {
+      "description": "Claim records; one record per claim, ordered by claim key in canonical form (am_deterministic_export).",
+      "type": "array",
+      "items": { "$ref": "#/definitions/claim" }
+    },
+    "relations": {
+      "description": "Optional inter-claim relations (am_relations). An absent section is valid.",
+      "type": "array",
+      "items": { "$ref": "#/definitions/relation" }
+    },
+    "digest": {
+      "description": "Content digest over the canonical form with this field excluded (am_digest), encoded as `sha256:` followed by 64 lowercase hex characters.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  },
+  "definitions": {
+    "claim": {
+      "description": "One claim record carrying exactly the published field set (am_claim_fields).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_key",
+        "status",
+        "text",
+        "evidence_span",
+        "episode_lineage",
+        "locator",
+        "hedges",
+        "provenance"
+      ],
+      "properties": {
+        "claim_key": {
+          "description": "Nonempty, non-whitespace-only claim identity (am_claim_key_canon). Duplicate claim keys and Unicode NFC equality (pending) are parser-only checks.",
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "status": { "type": "string" },
+        "text": { "type": "string" },
+        "evidence_span": { "$ref": "#/definitions/evidence_span" },
+        "episode_lineage": {
+          "description": "Every episode supporting the claim, at least one (am_claim_fields).",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "locator": { "$ref": "#/definitions/locator" },
+        "hedges": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "provenance": { "$ref": "#/definitions/provenance" }
+      }
+    },
+    "evidence_span": {
+      "description": "A verbatim span or the typed absent marker: exactly two shapes, no third (am_verbatim_span).",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "episode_id", "text"],
+          "properties": {
+            "state": { "type": "string", "enum": ["present"] },
+            "episode_id": { "type": "string" },
+            "text": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "reason"],
+          "properties": {
+            "state": { "type": "string", "enum": ["absent"] },
+            "reason": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "locator": {
+      "description": "A semantic locator: a scheme plus its selector payload, never device coordinates (am_semantic_locator).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scheme", "selector"],
+      "properties": {
+        "scheme": { "type": "string", "pattern": "\\S" },
+        "selector": { "type": "string", "pattern": "\\S" }
+      }
+    },
+    "provenance": {
+      "description": "Extractor identity, adopting actor, adoption time; no confidence scores or embeddings (am_claim_fields).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["extractor_version", "adopting_actor", "adoption_time"],
+      "properties": {
+        "extractor_version": { "type": "string" },
+        "adopting_actor": { "type": "string" },
+        "adoption_time": { "type": "string" }
+      }
+    },
+    "relation": {
+      "description": "One inter-claim relation over the closed type vocabulary (am_relations). Dangling endpoints and self-edges are parser-only checks.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "from", "to"],
+      "properties": {
+        "type": { "type": "string", "enum": ["supports", "contradicts"] },
+        "from": { "type": "string" },
+        "to": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+# Purpose: bind the render stamp contract (`render.contract` `rc_stamp`).
+# Responsibilities: name the tests that pin the stamp's published field set
+# and that every value comes from the render's inputs.
+# Rationale: a property with no named test is an aspiration, not a contract.
+id = "p-stamp"
+description = "the render stamp publishes its seven fields and every value is derived from the render's inputs (render.contract rc_stamp); embedding the stamp in an output lands with the first backend"
+archetype = "NR"
+status = "active"
+superseded_by = ""
+authored_with = "0.12.3"
+
+[tests]
+cargo = [
+    { flags = "stamp_carries_every_published_field", timeout_seconds = 60 },
+    { flags = "stamp_values_come_from_inputs", timeout_seconds = 60 },
+]
