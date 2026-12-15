@@ -1,0 +1,12 @@
+run_id: tdd-ro5u-2026-11-18-sun-t2m-manifest-relations-section
+pipeline: tdd-ro5u
+topic: sun-t2m manifest relations section
+created_at: '2026-11-18T18:21:54.487676299+00:00'
+current_step: 9
+approvals:
+  ship-close: '2026-11-18T20:19:18.462644562+00:00'
+epic: null
+child_issues: []
+child_runs: []
+handoff_artifact: null
+bypasses: []
