@@ -1,0 +1,11 @@
+run_id: tdd-ro5u-2026-11-16-sun-qzb-render-backends-audit-priority-invariant
+pipeline: tdd-ro5u
+topic: sun-qzb render-backends audit priority invariant
+created_at: '2026-11-16T18:23:43.142039898+00:00'
+current_step: 8
+approvals: {}
+epic: null
+child_issues: []
+child_runs: []
+handoff_artifact: null
+bypasses: []

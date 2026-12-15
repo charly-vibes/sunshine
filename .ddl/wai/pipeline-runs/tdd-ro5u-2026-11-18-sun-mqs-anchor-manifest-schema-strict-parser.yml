@@ -1,0 +1,12 @@
+run_id: tdd-ro5u-2026-11-18-sun-mqs-anchor-manifest-schema-strict-parser
+pipeline: tdd-ro5u
+topic: sun-mqs anchor.manifest schema + strict parser
+created_at: '2026-11-18T17:43:27.803758037+00:00'
+current_step: 9
+approvals:
+  ship-close: '2026-11-18T18:15:38.224644048+00:00'
+epic: null
+child_issues: []
+child_runs: []
+handoff_artifact: null
+bypasses: []

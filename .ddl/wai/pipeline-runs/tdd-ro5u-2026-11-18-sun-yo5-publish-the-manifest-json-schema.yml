@@ -1,0 +1,13 @@
+run_id: tdd-ro5u-2026-11-18-sun-yo5-publish-the-manifest-json-schema
+pipeline: tdd-ro5u
+topic: sun-yo5 publish the manifest JSON Schema
+created_at: '2026-11-18T19:39:19.308178222+00:00'
+current_step: 9
+approvals:
+  ship-close: '2026-11-18T20:20:46.029489933+00:00'
+  fix-review: '2026-11-18T20:19:40.136511218+00:00'
+epic: null
+child_issues: []
+child_runs: []
+handoff_artifact: null
+bypasses: []

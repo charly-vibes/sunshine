@@ -1,0 +1,11 @@
+run_id: tdd-ro5u-2026-11-16-sun-eee-ci-workflow-pinned-tool-matrix
+pipeline: tdd-ro5u
+topic: sun-eee CI workflow pinned tool matrix
+created_at: '2026-11-16T18:23:43.147436034+00:00'
+current_step: 8
+approvals: {}
+epic: null
+child_issues: []
+child_runs: []
+handoff_artifact: null
+bypasses: []
