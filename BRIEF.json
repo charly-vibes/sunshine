@@ -1,0 +1,130 @@
+{
+  "ok": true,
+  "envelope_version": "0.1",
+  "cli_version": "0.5.0",
+  "envelope_kind": "ok",
+  "data": {
+    "schema_version": "brief.v1",
+    "as_of": "2026-12-15",
+    "generated_at": "2026-12-15T18:46:02.971392015Z",
+    "sources": [
+      {
+        "name": "beads",
+        "status": "missing",
+        "observed_at": null,
+        "staleness": "unknown",
+        "detail": ".beads/issues.jsonl does not exist"
+      },
+      {
+        "name": "git",
+        "status": "present",
+        "observed_at": "2026-12-15T18:45:54Z",
+        "staleness": "fresh",
+        "detail": null
+      },
+      {
+        "name": "openspec",
+        "status": "present",
+        "observed_at": "2026-11-18T20:34:29Z",
+        "staleness": "stale",
+        "detail": null
+      },
+      {
+        "name": "whisper",
+        "status": "missing",
+        "observed_at": null,
+        "staleness": "unknown",
+        "detail": null
+      },
+      {
+        "name": "curation",
+        "status": "missing",
+        "observed_at": null,
+        "staleness": "unknown",
+        "detail": ".podras/curation.toml does not exist"
+      }
+    ],
+    "curation": {
+      "updated_at": null,
+      "confirmed_at": null
+    },
+    "purpose_lite": null,
+    "focus": [],
+    "in_flight": [],
+    "blocked": [],
+    "next": [],
+    "parked": [],
+    "needs_retriage": [],
+    "recent": [
+      {
+        "sha": "81ddf01b6cf5621cb83605c2ad80cdd44729e452",
+        "committed_at": "2026-12-15T18:45:54Z",
+        "subject": "chore: fleet pass - ddl 0.15.0, verified bajan/kaya/podras releases, retire versions.ddl.toml, drop unverified escape",
+        "outcome": null
+      },
+      {
+        "sha": "c8819ee35ddf4b4e218db593bedbfe34adbeec22",
+        "committed_at": "2026-12-15T15:27:01Z",
+        "subject": "fix(ci): bootstrap artifact name must match the release version",
+        "outcome": null
+      },
+      {
+        "sha": "abcaf07aeb3a0b17dd55ad506c685d93f0ffdc8b",
+        "committed_at": "2026-12-15T15:23:45Z",
+        "subject": "chore: pin ddl 0.14.3 - the npm launcher-in-place bind fix",
+        "outcome": null
+      },
+      {
+        "sha": "8e166131d554d849d741c0f0b906b4120e775dbc",
+        "committed_at": "2026-12-15T14:39:21Z",
+        "subject": "chore: convert CI to the lock (DDL-5f0m fleet rollout)",
+        "outcome": null
+      },
+      {
+        "sha": "9f13dffed799a7cb53025e642e9f6abb3288cf63",
+        "committed_at": "2026-12-15T13:44:32Z",
+        "subject": "Merge pull request #2 from charly-vibes/chore/ddl-pin-0.14.1",
+        "outcome": null
+      }
+    ],
+    "health": {
+      "status": "unknown",
+      "basis": "none",
+      "signals": [],
+      "owner": null,
+      "reason": null
+    },
+    "truncation": {
+      "applied": true,
+      "omitted_counts": {
+        "recent": 46
+      }
+    },
+    "head_sha": "81ddf01b6cf5621cb83605c2ad80cdd44729e452",
+    "source_hash": "b8090908c2ba96f2fb65ed781b2085eac073e6c9b5aa149efb4a482be0e6bb91",
+    "warnings": [
+      {
+        "source": "beads",
+        "code": "beads_missing",
+        "detail": "missing .beads/issues.jsonl"
+      },
+      {
+        "source": "whisper",
+        "code": "whisper_missing",
+        "detail": "no whisper notes found for branch `feat/fleet-pass-0.15.0`"
+      },
+      {
+        "source": "curation",
+        "code": "curation_missing",
+        "detail": ".podras/curation.toml does not exist"
+      }
+    ]
+  },
+  "warnings": [],
+  "hints": [],
+  "meta": {
+    "duration_ms": 0,
+    "tx": null,
+    "request_id": null
+  }
+}
