@@ -81,60 +81,45 @@ jobs:
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
 
-      # §4 dogfood matrix (declared in versions.ddl.toml): pretender, wai,
-      # bd, openspec, dont must be wired into CI at their committed pins, and
-      # the gate tools (specodelic/spk, espectacular/ah, testaruda) are what
-      # the gates below actually invoke. Versions are literal — never a range
-      # and never `latest`. testaruda ships its rust/python adapters from the
-      # same crate, so `--locked` needs no extra adapter installs.
-      #
-      # dulce-de-leche (ddl) is deliberately NOT installed: it is the
-      # dev-time orchestrator for this matrix (`ddl doctor` reads the
-      # machine-local, gitignored .ddl/ state), no gate here shells out to
-      # it, and installing it would be dead weight in the gate job.
-      - name: Install gate tools (versions.ddl.toml pins, §4)
-        run: |
-          cargo install --locked \
-            espectacular@0.12.2 \
-            specodelic@0.14.0 \
-            testaruda@0.5.9 \
-            pretender@0.11.1 \
-            wai-cli@2026.11.11
-
-      - name: Install openspec (npm pin, §4)
-        run: npm install -g @fission-ai/openspec@2.1.0
-
-      - name: Install dont (pinned GitHub release, §4)
+      # The gate tools (specodelic/spk, espectacular/ah, testaruda) are
+      # what the gates below actually invoke; the committed declaration is
+      # the single source of truth for their versions (versions.ddl.toml
+      # remains for the standard-conformance test until it is retired).
+      # §4 (as amended by DDL-5e98.1.12): the committed .ddl/tools.lock is
+      # the install source. Bootstrap ddl from its pinned release
+      # (checksums.txt-verified — sha256sum -c checks the entry against
+      # the file NAME, so download under the published names), verify the
+      # environment applies without drift, provision every declared tool
+      # through `ddl install` (checksum-verified release channel into the
+      # shared store; the cargo/npm channels install with --root/--prefix
+      # as `Unverified-build`, design D3), then let the shims dir lead
+      # PATH for the job. ddl itself is the bootstrap binary — the lock's
+      # ddl row is satisfied by the running resolver.
+      # DDL_ALLOW_UNVERIFIED_RELEASE authorizes the legacy rows (bajan
+      # 0.1.0, kaya 0.4.1, podras 0.3.0) whose releases predate
+      # checksummed releases — the documented DDL-yts escape until those
+      # tools cut verified releases.
+      - name: Bootstrap ddl (pinned release, checksum-verified)
         run: |
           tmp=$(mktemp -d)
-          curl -fsSL "https://github.com/charly-vibes/dont/releases/download/v0.4.2/dont_0.4.2_linux_amd64.tar.gz" \
-            -o "$tmp/dont.tgz"
-          # dont is release-only past 0.2.2 (crates.io stops at dont-cli
-          # 0.2.2), so it installs from its own release — checksum-verified
-          # against the release's published digest, and verified again by
-          # ddl's URL-derived provenance path for anyone using the fleet
-          # installer. (v0.4.1 shipped a binary whose own --version said
-          # 0.4.0; the v0.4.2 build fixes that identity.)
-          echo "1fa3e1be8f6475de2b055a6703f77b730eb3ab6c143278ef2c6821bbc38bf38b  $tmp/dont.tgz" \
-            | sha256sum -c -
-          tar -xzf "$tmp/dont.tgz" -C "$tmp" dont
-          sudo mv "$tmp/dont" /usr/local/bin/dont
+          cd "$tmp"
+          curl -fsSLO https://github.com/charly-vibes/dulce-de-leche/releases/download/v0.14.2/ddl_0.14.2_linux_amd64.tar.gz
+          curl -fsSLO https://github.com/charly-vibes/dulce-de-leche/releases/download/v0.14.2/checksums.txt
+          grep 'linux_amd64' checksums.txt | sha256sum -c -
+          tar -xzf ddl_0.14.2_linux_amd64.tar.gz
+          sudo mv ddl /usr/local/bin/ddl
 
-      - name: Install bd (beads, pinned GitHub release, §4)
+      - name: Verify locked environment (§4, from .ddl/tools.lock)
+        run: ddl sync --locked
+
+      - name: Provision the declared environment (store + shims)
+        env:
+          DDL_ALLOW_UNVERIFIED_RELEASE: "1"
         run: |
-          tmp=$(mktemp -d)
-          curl -fsSL "https://github.com/gastownhall/beads/releases/download/v1.3.4/beads_1.3.4_linux_amd64.tar.gz" \
-            -o "$tmp/bd.tgz"
-          # A pinned URL is not a pinned artifact: a release asset can be
-          # re-cut or tampered with under the same tag, and this tarball is
-          # extracted and installed as root. Verify it against the checksum
-          # published in that release's checksums.txt before we unpack it.
-          echo "175c26904bde3ff9168d2282ff6b56f17b17f60c22fa5acb3dacc9fb3465303a  $tmp/bd.tgz" \
-            | sha256sum -c -
-          # extract only the binary — the tarball also ships README/LICENSE/
-          # CHANGELOG, which must not clobber the repo checkout
-          tar -xzf "$tmp/bd.tgz" -C "$tmp" bd
-          sudo mv "$tmp/bd" /usr/local/bin/bd
+          for t in ah bajan bd dont kaya openspec podras pretender sad specodelic testaruda wai; do
+            ddl install "$t"
+          done
+          echo "$HOME/.ddl/shims" >> "$GITHUB_PATH"
 
       # §4 dogfood: an installed tool must actually run, not just install
       # (a pin that silently fails to produce a working binary is drift too).
