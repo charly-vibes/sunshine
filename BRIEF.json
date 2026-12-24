@@ -1,25 +1,25 @@
 {
   "ok": true,
   "envelope_version": "0.1",
-  "cli_version": "0.5.0",
+  "cli_version": "0.5.1",
   "envelope_kind": "ok",
   "data": {
     "schema_version": "brief.v1",
-    "as_of": "2026-12-15",
-    "generated_at": "2026-12-15T18:46:02.971392015Z",
+    "as_of": "2026-12-24",
+    "generated_at": "2026-12-24T19:46:32.525181093Z",
     "sources": [
       {
         "name": "beads",
-        "status": "missing",
-        "observed_at": null,
-        "staleness": "unknown",
-        "detail": ".beads/issues.jsonl does not exist"
+        "status": "present",
+        "observed_at": "2026-12-24T19:46:08Z",
+        "staleness": "fresh",
+        "detail": null
       },
       {
         "name": "git",
         "status": "present",
-        "observed_at": "2026-12-15T18:45:54Z",
-        "staleness": "fresh",
+        "observed_at": "2026-12-15T19:55:25Z",
+        "staleness": "stale",
         "detail": null
       },
       {
@@ -31,9 +31,9 @@
       },
       {
         "name": "whisper",
-        "status": "missing",
-        "observed_at": null,
-        "staleness": "unknown",
+        "status": "present",
+        "observed_at": "2026-11-18T16:45:53Z",
+        "staleness": "stale",
         "detail": null
       },
       {
@@ -50,69 +50,166 @@
     },
     "purpose_lite": null,
     "focus": [],
-    "in_flight": [],
+    "in_flight": [
+      {
+        "id": "sun-eqw",
+        "title": "envelope: adopt genesis::envelope; map Render/Audit kinds onto genesis kinds",
+        "status": "open",
+        "priority": 1,
+        "blocked_by": [],
+        "age_days": 27,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
+        "id": "sun-6oz",
+        "title": "feedback: adopt genesis::feedback (new feedback subcommand)",
+        "status": "open",
+        "priority": 2,
+        "blocked_by": [],
+        "age_days": 27,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
+        "id": "sun-8fv",
+        "title": "Enroll sunshine in ddl gates standard",
+        "status": "open",
+        "priority": 2,
+        "blocked_by": [],
+        "age_days": 0,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
+        "id": "sun-4oe",
+        "title": "cross-repo: bajan proposal-import path for sunshine drift-report corrections",
+        "status": "open",
+        "priority": 3,
+        "blocked_by": [],
+        "age_days": 38,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
+        "id": "sun-dt2",
+        "title": "cross-repo: bajan export applies the status filter and export-time span containment",
+        "status": "open",
+        "priority": 3,
+        "blocked_by": [],
+        "age_days": 36,
+        "reason": null,
+        "confirmed_at": null
+      }
+    ],
     "blocked": [],
-    "next": [],
+    "next": [
+      {
+        "id": "sun-eqw",
+        "title": "envelope: adopt genesis::envelope; map Render/Audit kinds onto genesis kinds",
+        "status": "open",
+        "priority": 1,
+        "blocked_by": [],
+        "age_days": 27,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
+        "id": "sun-6oz",
+        "title": "feedback: adopt genesis::feedback (new feedback subcommand)",
+        "status": "open",
+        "priority": 2,
+        "blocked_by": [],
+        "age_days": 27,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
+        "id": "sun-8fv",
+        "title": "Enroll sunshine in ddl gates standard",
+        "status": "open",
+        "priority": 2,
+        "blocked_by": [],
+        "age_days": 0,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
+        "id": "sun-4oe",
+        "title": "cross-repo: bajan proposal-import path for sunshine drift-report corrections",
+        "status": "open",
+        "priority": 3,
+        "blocked_by": [],
+        "age_days": 38,
+        "reason": null,
+        "confirmed_at": null
+      },
+      {
+        "id": "sun-dt2",
+        "title": "cross-repo: bajan export applies the status filter and export-time span containment",
+        "status": "open",
+        "priority": 3,
+        "blocked_by": [],
+        "age_days": 36,
+        "reason": null,
+        "confirmed_at": null
+      }
+    ],
     "parked": [],
     "needs_retriage": [],
     "recent": [
       {
-        "sha": "81ddf01b6cf5621cb83605c2ad80cdd44729e452",
-        "committed_at": "2026-12-15T18:45:54Z",
+        "sha": "f8cb9ee573ab3f5784cfbb8aa0e8bbec49ca3daa",
+        "committed_at": "2026-12-15T19:55:25Z",
+        "subject": "Merge pull request #4 from charly-vibes/feat/fleet-pass-0.15.0",
+        "outcome": null
+      },
+      {
+        "sha": "34997d370c9f2609e74f5407953ef609e24e78bb",
+        "committed_at": "2026-12-15T19:39:34Z",
+        "subject": "chore: micro-pass follow-up - add .wai symlink for released wai",
+        "outcome": null
+      },
+      {
+        "sha": "38fdba3481eed380d6e589f1a6e92890ad953662",
+        "committed_at": "2026-12-15T19:36:56Z",
+        "subject": "chore: micro-pass - bajan 0.4.2, ddl 0.15.1 bootstrap, wai relocation symlink",
+        "outcome": null
+      },
+      {
+        "sha": "12e334ace83b58af11596a21300544224ac9f034",
+        "committed_at": "2026-12-15T18:47:13Z",
         "subject": "chore: fleet pass - ddl 0.15.0, verified bajan/kaya/podras releases, retire versions.ddl.toml, drop unverified escape",
         "outcome": null
       },
       {
-        "sha": "c8819ee35ddf4b4e218db593bedbfe34adbeec22",
-        "committed_at": "2026-12-15T15:27:01Z",
-        "subject": "fix(ci): bootstrap artifact name must match the release version",
-        "outcome": null
-      },
-      {
-        "sha": "abcaf07aeb3a0b17dd55ad506c685d93f0ffdc8b",
-        "committed_at": "2026-12-15T15:23:45Z",
-        "subject": "chore: pin ddl 0.14.3 - the npm launcher-in-place bind fix",
-        "outcome": null
-      },
-      {
-        "sha": "8e166131d554d849d741c0f0b906b4120e775dbc",
-        "committed_at": "2026-12-15T14:39:21Z",
-        "subject": "chore: convert CI to the lock (DDL-5f0m fleet rollout)",
-        "outcome": null
-      },
-      {
-        "sha": "9f13dffed799a7cb53025e642e9f6abb3288cf63",
-        "committed_at": "2026-12-15T13:44:32Z",
-        "subject": "Merge pull request #2 from charly-vibes/chore/ddl-pin-0.14.1",
+        "sha": "ea6bbb00a5882a1f64cbd85cf75b37a77927b58f",
+        "committed_at": "2026-12-15T15:41:51Z",
+        "subject": "Merge pull request #3 from charly-vibes/feat/ddl-5f0m-env-rollout",
         "outcome": null
       }
     ],
     "health": {
-      "status": "unknown",
-      "basis": "none",
-      "signals": [],
+      "status": "amber",
+      "basis": "signals",
+      "signals": [
+        {
+          "kind": "orphan_commits",
+          "reason": "9 commits in the 14-day window link no tracker id or open work-item path: 12e334ace83b58af11596a21300544224ac9f034 (chore: fleet pass - ddl 0.15.0, verified bajan/kaya/podras releases, retire versions.ddl.toml, drop unverified escape); 34997d370c9f2609e74f5407953ef609e24e78bb (chore: micro-pass follow-up - add .wai symlink for released wai); 38fdba3481eed380d6e589f1a6e92890ad953662 (chore: micro-pass - bajan 0.4.2, ddl 0.15.1 bootstrap, wai relocation symlink); 8e166131d554d849d741c0f0b906b4120e775dbc (chore: convert CI to the lock (DDL-5f0m fleet rollout)); a201437e72648c27eed91b31cf296b797c1c3443 (chore(gates): arm EGRP gates via ddl init --gates (DDL-c0a9.11)); a6dca7c0a0c5761a177eeccc5e630abdb49439bd (chore: declare the tool environment (DDL-5e98.1.13 canary)); abcaf07aeb3a0b17dd55ad506c685d93f0ffdc8b (chore: pin ddl 0.14.3 - the npm launcher-in-place bind fix); c8819ee35ddf4b4e218db593bedbfe34adbeec22 (fix(ci): bootstrap artifact name must match the release version); cf9380113652ddfd24c63b549dcaeeab0ad93516 (chore: fleet pin flip - ddl 0.14.1 (dulce-de-leche v0.14.1 pickup))"
+        }
+      ],
       "owner": null,
-      "reason": null
+      "reason": "orphan_commits: 9 commits in the 14-day window link no tracker id or open work-item path: 12e334ace83b58af11596a21300544224ac9f034 (chore: fleet pass - ddl 0.15.0, verified bajan/kaya/podras releases, retire versions.ddl.toml, drop unverified escape); 34997d370c9f2609e74f5407953ef609e24e78bb (chore: micro-pass follow-up - add .wai symlink for released wai); 38fdba3481eed380d6e589f1a6e92890ad953662 (chore: micro-pass - bajan 0.4.2, ddl 0.15.1 bootstrap, wai relocation symlink); 8e166131d554d849d741c0f0b906b4120e775dbc (chore: convert CI to the lock (DDL-5f0m fleet rollout)); a201437e72648c27eed91b31cf296b797c1c3443 (chore(gates): arm EGRP gates via ddl init --gates (DDL-c0a9.11)); a6dca7c0a0c5761a177eeccc5e630abdb49439bd (chore: declare the tool environment (DDL-5e98.1.13 canary)); abcaf07aeb3a0b17dd55ad506c685d93f0ffdc8b (chore: pin ddl 0.14.3 - the npm launcher-in-place bind fix); c8819ee35ddf4b4e218db593bedbfe34adbeec22 (fix(ci): bootstrap artifact name must match the release version); cf9380113652ddfd24c63b549dcaeeab0ad93516 (chore: fleet pin flip - ddl 0.14.1 (dulce-de-leche v0.14.1 pickup))"
     },
     "truncation": {
       "applied": true,
       "omitted_counts": {
-        "recent": 46
+        "recent": 50
       }
     },
-    "head_sha": "81ddf01b6cf5621cb83605c2ad80cdd44729e452",
-    "source_hash": "b8090908c2ba96f2fb65ed781b2085eac073e6c9b5aa149efb4a482be0e6bb91",
+    "head_sha": "f8cb9ee573ab3f5784cfbb8aa0e8bbec49ca3daa",
+    "source_hash": "c419c533ea73976de2b00aff2d082445a48e3d2c9c6f35be051e14a51aa95fec",
     "warnings": [
-      {
-        "source": "beads",
-        "code": "beads_missing",
-        "detail": "missing .beads/issues.jsonl"
-      },
-      {
-        "source": "whisper",
-        "code": "whisper_missing",
-        "detail": "no whisper notes found for branch `feat/fleet-pass-0.15.0`"
-      },
       {
         "source": "curation",
         "code": "curation_missing",

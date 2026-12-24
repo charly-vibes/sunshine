@@ -1,0 +1,359 @@
+{
+  "ok": true,
+  "envelope_version": "0.1",
+  "schema_version": "repo-status.v1",
+  "generated_at": "2026-12-24T19:46:33.334963516+00:00",
+  "header": "Repo status record — produced by ddl (ddl status --refresh); the generated_at timestamp is the write stamp of this record, and this file (.ddl/status.json) is the single source of truth for repo status. Hand-written status documents are not authoritative.",
+  "data": {
+    "feeds": [
+      {
+        "name": "podras",
+        "observed_at": "2026-12-24T19:46:32.641056800+00:00",
+        "staleness": "fresh",
+        "payload": {
+          "cli_version": "0.5.1",
+          "data": {
+            "as_of": "2026-12-24",
+            "blocked": [],
+            "curation": {
+              "confirmed_at": null,
+              "updated_at": null
+            },
+            "focus": [],
+            "generated_at": "2026-12-24T19:46:32.565409595Z",
+            "head_sha": "f8cb9ee573ab3f5784cfbb8aa0e8bbec49ca3daa",
+            "health": {
+              "basis": "signals",
+              "owner": null,
+              "reason": "orphan_commits: 9 commits in the 14-day window link no tracker id or open work-item path: 12e334ace83b58af11596a21300544224ac9f034 (chore: fleet pass - ddl 0.15.0, verified bajan/kaya/podras releases, retire versions.ddl.toml, drop unverified escape); 34997d370c9f2609e74f5407953ef609e24e78bb (chore: micro-pass follow-up - add .wai symlink for released wai); 38fdba3481eed380d6e589f1a6e92890ad953662 (chore: micro-pass - bajan 0.4.2, ddl 0.15.1 bootstrap, wai relocation symlink); 8e166131d554d849d741c0f0b906b4120e775dbc (chore: convert CI to the lock (DDL-5f0m fleet rollout)); a201437e72648c27eed91b31cf296b797c1c3443 (chore(gates): arm EGRP gates via ddl init --gates (DDL-c0a9.11)); a6dca7c0a0c5761a177eeccc5e630abdb49439bd (chore: declare the tool environment (DDL-5e98.1.13 canary)); abcaf07aeb3a0b17dd55ad506c685d93f0ffdc8b (chore: pin ddl 0.14.3 - the npm launcher-in-place bind fix); c8819ee35ddf4b4e218db593bedbfe34adbeec22 (fix(ci): bootstrap artifact name must match the release version); cf9380113652ddfd24c63b549dcaeeab0ad93516 (chore: fleet pin flip - ddl 0.14.1 (dulce-de-leche v0.14.1 pickup))",
+              "signals": [
+                {
+                  "kind": "orphan_commits",
+                  "reason": "9 commits in the 14-day window link no tracker id or open work-item path: 12e334ace83b58af11596a21300544224ac9f034 (chore: fleet pass - ddl 0.15.0, verified bajan/kaya/podras releases, retire versions.ddl.toml, drop unverified escape); 34997d370c9f2609e74f5407953ef609e24e78bb (chore: micro-pass follow-up - add .wai symlink for released wai); 38fdba3481eed380d6e589f1a6e92890ad953662 (chore: micro-pass - bajan 0.4.2, ddl 0.15.1 bootstrap, wai relocation symlink); 8e166131d554d849d741c0f0b906b4120e775dbc (chore: convert CI to the lock (DDL-5f0m fleet rollout)); a201437e72648c27eed91b31cf296b797c1c3443 (chore(gates): arm EGRP gates via ddl init --gates (DDL-c0a9.11)); a6dca7c0a0c5761a177eeccc5e630abdb49439bd (chore: declare the tool environment (DDL-5e98.1.13 canary)); abcaf07aeb3a0b17dd55ad506c685d93f0ffdc8b (chore: pin ddl 0.14.3 - the npm launcher-in-place bind fix); c8819ee35ddf4b4e218db593bedbfe34adbeec22 (fix(ci): bootstrap artifact name must match the release version); cf9380113652ddfd24c63b549dcaeeab0ad93516 (chore: fleet pin flip - ddl 0.14.1 (dulce-de-leche v0.14.1 pickup))"
+                }
+              ],
+              "status": "amber"
+            },
+            "in_flight": [
+              {
+                "age_days": 27,
+                "blocked_by": [],
+                "confirmed_at": null,
+                "id": "sun-eqw",
+                "priority": 1,
+                "reason": null,
+                "status": "open",
+                "title": "envelope: adopt genesis::envelope; map Render/Audit kinds onto genesis kinds"
+              },
+              {
+                "age_days": 27,
+                "blocked_by": [],
+                "confirmed_at": null,
+                "id": "sun-6oz",
+                "priority": 2,
+                "reason": null,
+                "status": "open",
+                "title": "feedback: adopt genesis::feedback (new feedback subcommand)"
+              },
+              {
+                "age_days": 0,
+                "blocked_by": [],
+                "confirmed_at": null,
+                "id": "sun-8fv",
+                "priority": 2,
+                "reason": null,
+                "status": "open",
+                "title": "Enroll sunshine in ddl gates standard"
+              },
+              {
+                "age_days": 38,
+                "blocked_by": [],
+                "confirmed_at": null,
+                "id": "sun-4oe",
+                "priority": 3,
+                "reason": null,
+                "status": "open",
+                "title": "cross-repo: bajan proposal-import path for sunshine drift-report corrections"
+              },
+              {
+                "age_days": 36,
+                "blocked_by": [],
+                "confirmed_at": null,
+                "id": "sun-dt2",
+                "priority": 3,
+                "reason": null,
+                "status": "open",
+                "title": "cross-repo: bajan export applies the status filter and export-time span containment"
+              }
+            ],
+            "needs_retriage": [],
+            "next": [
+              {
+                "age_days": 27,
+                "blocked_by": [],
+                "confirmed_at": null,
+                "id": "sun-eqw",
+                "priority": 1,
+                "reason": null,
+                "status": "open",
+                "title": "envelope: adopt genesis::envelope; map Render/Audit kinds onto genesis kinds"
+              },
+              {
+                "age_days": 27,
+                "blocked_by": [],
+                "confirmed_at": null,
+                "id": "sun-6oz",
+                "priority": 2,
+                "reason": null,
+                "status": "open",
+                "title": "feedback: adopt genesis::feedback (new feedback subcommand)"
+              },
+              {
+                "age_days": 0,
+                "blocked_by": [],
+                "confirmed_at": null,
+                "id": "sun-8fv",
+                "priority": 2,
+                "reason": null,
+                "status": "open",
+                "title": "Enroll sunshine in ddl gates standard"
+              },
+              {
+                "age_days": 38,
+                "blocked_by": [],
+                "confirmed_at": null,
+                "id": "sun-4oe",
+                "priority": 3,
+                "reason": null,
+                "status": "open",
+                "title": "cross-repo: bajan proposal-import path for sunshine drift-report corrections"
+              },
+              {
+                "age_days": 36,
+                "blocked_by": [],
+                "confirmed_at": null,
+                "id": "sun-dt2",
+                "priority": 3,
+                "reason": null,
+                "status": "open",
+                "title": "cross-repo: bajan export applies the status filter and export-time span containment"
+              }
+            ],
+            "parked": [],
+            "purpose_lite": null,
+            "recent": [
+              {
+                "committed_at": "2026-12-15T19:55:25Z",
+                "outcome": null,
+                "sha": "f8cb9ee573ab3f5784cfbb8aa0e8bbec49ca3daa",
+                "subject": "Merge pull request #4 from charly-vibes/feat/fleet-pass-0.15.0"
+              },
+              {
+                "committed_at": "2026-12-15T19:39:34Z",
+                "outcome": null,
+                "sha": "34997d370c9f2609e74f5407953ef609e24e78bb",
+                "subject": "chore: micro-pass follow-up - add .wai symlink for released wai"
+              },
+              {
+                "committed_at": "2026-12-15T19:36:56Z",
+                "outcome": null,
+                "sha": "38fdba3481eed380d6e589f1a6e92890ad953662",
+                "subject": "chore: micro-pass - bajan 0.4.2, ddl 0.15.1 bootstrap, wai relocation symlink"
+              },
+              {
+                "committed_at": "2026-12-15T18:47:13Z",
+                "outcome": null,
+                "sha": "12e334ace83b58af11596a21300544224ac9f034",
+                "subject": "chore: fleet pass - ddl 0.15.0, verified bajan/kaya/podras releases, retire versions.ddl.toml, drop unverified escape"
+              },
+              {
+                "committed_at": "2026-12-15T15:41:51Z",
+                "outcome": null,
+                "sha": "ea6bbb00a5882a1f64cbd85cf75b37a77927b58f",
+                "subject": "Merge pull request #3 from charly-vibes/feat/ddl-5f0m-env-rollout"
+              }
+            ],
+            "schema_version": "brief.v1",
+            "source_hash": "c419c533ea73976de2b00aff2d082445a48e3d2c9c6f35be051e14a51aa95fec",
+            "sources": [
+              {
+                "detail": null,
+                "name": "beads",
+                "observed_at": "2026-12-24T19:46:08Z",
+                "staleness": "fresh",
+                "status": "present"
+              },
+              {
+                "detail": null,
+                "name": "git",
+                "observed_at": "2026-12-15T19:55:25Z",
+                "staleness": "stale",
+                "status": "present"
+              },
+              {
+                "detail": null,
+                "name": "openspec",
+                "observed_at": "2026-11-18T20:34:29Z",
+                "staleness": "stale",
+                "status": "present"
+              },
+              {
+                "detail": null,
+                "name": "whisper",
+                "observed_at": "2026-11-18T16:45:53Z",
+                "staleness": "stale",
+                "status": "present"
+              },
+              {
+                "detail": ".podras/curation.toml does not exist",
+                "name": "curation",
+                "observed_at": null,
+                "staleness": "unknown",
+                "status": "missing"
+              }
+            ],
+            "truncation": {
+              "applied": true,
+              "omitted_counts": {
+                "recent": 50
+              }
+            },
+            "warnings": [
+              {
+                "code": "curation_missing",
+                "detail": ".podras/curation.toml does not exist",
+                "source": "curation"
+              }
+            ]
+          },
+          "envelope_kind": "ok",
+          "envelope_version": "0.1",
+          "hints": [],
+          "meta": {
+            "duration_ms": 0,
+            "request_id": null,
+            "tx": null
+          },
+          "ok": true,
+          "warnings": []
+        }
+      },
+      {
+        "name": "bd",
+        "observed_at": "2026-12-24T19:46:33.164104559+00:00",
+        "staleness": "fresh",
+        "payload": [
+          {
+            "comment_count": 0,
+            "created_at": "2026-11-27T16:55:04Z",
+            "created_by": "charly vibes",
+            "dependency_count": 0,
+            "dependent_count": 0,
+            "description": "Source: openspec change add-fleet-adoption-plan in genesis (ticket genesis-svt, fleet lane of the Rule-of-5 fleet-adoption review). Acceptance bar and paths below.\nAdopt `genesis::envelope` in sunshine. Map its envelope kinds (`render`, `audit`) onto genesis kinds and update any consumer matching on those values. Acceptance: envelope kind values changed consistently; all consumers matching on render/audit updated.",
+            "external_ref": "genesis-svt",
+            "id": "sun-eqw",
+            "issue_type": "task",
+            "owner": "charly.vibes@proton.me",
+            "priority": 1,
+            "status": "open",
+            "title": "envelope: adopt genesis::envelope; map Render/Audit kinds onto genesis kinds",
+            "updated_at": "2026-11-27T16:55:04Z"
+          },
+          {
+            "comment_count": 0,
+            "created_at": "2026-12-24T19:46:02Z",
+            "created_by": "charly vibes",
+            "dependency_count": 0,
+            "dependent_count": 0,
+            "description": "Fleet rollout (DDL-3jm9): adopt the standard gate, wire just ci + CI bootstrap on ddl 0.15.2, prove gate green in CI, merge.",
+            "id": "sun-8fv",
+            "issue_type": "task",
+            "labels": [
+              "afk",
+              "complexity:s"
+            ],
+            "metadata": {
+              "estimate_minutes": 30,
+              "lane": "afk"
+            },
+            "owner": "charly.vibes@proton.me",
+            "priority": 2,
+            "status": "open",
+            "title": "Enroll sunshine in ddl gates standard",
+            "updated_at": "2026-12-24T19:46:08Z"
+          },
+          {
+            "comment_count": 0,
+            "created_at": "2026-11-27T16:55:05Z",
+            "created_by": "charly vibes",
+            "dependency_count": 0,
+            "dependent_count": 0,
+            "description": "Source: openspec change add-fleet-adoption-plan in genesis (ticket genesis-svt, fleet lane of the Rule-of-5 fleet-adoption review). Acceptance bar and paths below.\nAdopt `genesis::feedback`. Acceptance: additive — a new `feedback` subcommand; no existing behavior changes.",
+            "external_ref": "genesis-svt",
+            "id": "sun-6oz",
+            "issue_type": "task",
+            "owner": "charly.vibes@proton.me",
+            "priority": 2,
+            "status": "open",
+            "title": "feedback: adopt genesis::feedback (new feedback subcommand)",
+            "updated_at": "2026-11-27T16:55:05Z"
+          },
+          {
+            "comment_count": 0,
+            "created_at": "2026-11-18T17:46:03Z",
+            "created_by": "charly vibes",
+            "dependency_count": 0,
+            "dependent_count": 0,
+            "description": "Owns the producer half of two anchor-manifest invariants that sunshine's strict parser cannot enforce:\n\n- am_status_filter: an export includes only claims whose status is in the explicitly requested set; default is active-only; a proposed claim enters only when the caller names that status. Nothing in sunshine selects claims — filtering happens at export (bajan).\n- am_verbatim_span (export half): an evidence span is a verbatim substring of its referenced episode text under the fleet whitespace rule; a span failing containment exports as the typed absent marker, never silently kept. The join half stays with sun-30y (anchored-ir ai_verbatim_text).\n\nClose when bajan's export satisfies both and the corresponding scenarios can be declared from the consumer side where applicable. Filed from sun-mqs, whose scope is the consumer parser only.",
+            "id": "sun-dt2",
+            "issue_type": "task",
+            "owner": "charly.vibes@proton.me",
+            "priority": 3,
+            "status": "open",
+            "title": "cross-repo: bajan export applies the status filter and export-time span containment",
+            "updated_at": "2026-11-18T17:46:03Z"
+          },
+          {
+            "comment_count": 0,
+            "created_at": "2026-11-16T15:31:47Z",
+            "created_by": "charly vibes",
+            "dependency_count": 0,
+            "dependent_count": 0,
+            "description": "Rule-of-5 review finding CORR-006. ac_human_edits declares human-edited artifacts as the correction signal flowing 'to the claim store as proposals through the store's own review path' — but the transport is unowned: sunshine never writes to the store (fb_readonly_view), and bajan's corpus has no manifest-derived-proposal importer. File the upstream issue in charly-vibes/bajan so the correction loop is not orphaned; until then this issue tracks the coordination.",
+            "id": "sun-4oe",
+            "issue_type": "chore",
+            "metadata": {
+              "base_commit": "dc93f18d7687d02501afe6578a14795be914f541",
+              "complexity": "s",
+              "external": "charly-vibes/bajan",
+              "lane": "hitl"
+            },
+            "notes": "EXTERNALLY BLOCKED (review EXEC-005): the fix lives in bajan; sunshine cannot complete it. Closes only when the upstream bajan issue exists and is linked here via --external-ref. Keep out of AFK scheduling.",
+            "owner": "charly.vibes@proton.me",
+            "priority": 3,
+            "status": "open",
+            "title": "cross-repo: bajan proposal-import path for sunshine drift-report corrections",
+            "updated_at": "2026-11-16T15:58:05Z"
+          }
+        ]
+      },
+      {
+        "name": "git",
+        "observed_at": "2026-12-24T19:46:33.174030488+00:00",
+        "staleness": "fresh",
+        "payload": {
+          "ahead": null,
+          "behind": null,
+          "branch": "feat/standard-gate-enroll",
+          "dirty_files": 36,
+          "upstream_detail": "no upstream configured for this branch"
+        }
+      },
+      {
+        "name": "openspec",
+        "status": "unavailable",
+        "detail": "no active changes"
+      }
+    ]
+  }
+}
