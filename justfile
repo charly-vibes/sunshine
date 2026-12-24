@@ -87,4 +87,11 @@ spec-compile:
     spk compile specs
 
 # Full CI pipeline
-ci: build test-full gates
+ci: build test-full gates standard-gate
+
+# Fleet standard gate (fleet rollout DDL-3jm9): enrolled in `ddl gates
+# standard`. Accepted gaps live in .ddl/standard.toml with an expiry;
+# delete them as they are fixed. Runs here and via the lefthook pre-push
+# chain.
+standard-gate:
+    ddl gates standard
